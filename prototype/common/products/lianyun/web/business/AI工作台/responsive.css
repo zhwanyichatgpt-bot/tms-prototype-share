@@ -157,3 +157,20 @@
 /* 成果展开后使用原有业务内容区阅读。 */
 .ai-main.result-reading > .ai-conversation-pane { visibility: hidden; pointer-events: none; }
 .ai-main.result-reading > .ai-report-pane { left: 0; z-index: 15; }
+
+/* 首页顶部保留同一个提问框，附件、上传和发送沿用对话逻辑。 */
+.ai-view-home .daily-pane{display:flex;flex-direction:column;overflow:auto;padding:16px clamp(12px,2.3%,36px);gap:12px;background:#f6f7f9}
+.ai-view-home .daily-pane>.ai-conversation-header{position:static;order:-2;height:auto}
+.ai-view-home .daily-pane>.ai-composer-wrap{position:relative;top:auto;left:auto;right:auto;bottom:auto;width:100%;order:-1;flex:none;margin:0;z-index:auto}
+.ai-view-home .daily-pane .ai-composer{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;min-height:48px;gap:8px;padding:6px 12px;border:1px solid #d4d8e0;border-radius:6px;box-shadow:none;background:white}
+.ai-view-home .daily-pane .ai-composer:focus-within{border-color:#3a65ff}
+.daily-pane .home-question{width:100%;min-width:0;height:32px;padding:0 8px;border:0;border-left:1px solid #e2e5ea;border-radius:0;outline:none;background:transparent;font:inherit;font-size:14px;color:#3d4050}
+.daily-pane .home-upload{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:4px;background:#f4f6ff;color:#3a65ff;cursor:pointer}
+.daily-pane .home-upload:focus-visible{outline:2px solid #3a65ff}
+.ai-view-home .daily-pane .ai-composer-context{grid-column:1/-1}
+.ai-view-home .daily-pane .ai-composer-footer{margin:0;gap:10px}
+.ai-view-home .daily-pane .ai-composer-options{gap:6px}
+.ai-view-home .daily-pane .daily-home{flex:none}
+
+/* 对话与专家页面继续使用原输入区的布局。 */
+.ai-conversation-pane > .ai-input-area:not(.daily-home) { display: contents; }

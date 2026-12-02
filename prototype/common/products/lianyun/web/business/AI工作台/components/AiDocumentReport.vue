@@ -15,7 +15,7 @@ const reportHtml = sampleHtml
 const props = defineProps({ run: { type: Object, required: true }, expanded: Boolean })
 const emit = defineEmits(['close','expand'])
 const report = computed(() => getDocumentReport(props.run))
-const hasOriginalLayout = computed(() => props.run.documentType === '托运单')
+const hasOriginalLayout = computed(() => props.run.documentType === '托运单' && props.run.analysisMode !== 'fulfillment')
 </script>
 
 <template>

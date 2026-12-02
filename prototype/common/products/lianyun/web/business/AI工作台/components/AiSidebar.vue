@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { asset } from '../mock-data.js'
 import AiIcon from './AiIcon.vue'
 defineProps({ agents: Array, sessions: Array, activeAgent: String, activeSession: String, view: String, menuId: String, collapsed: Boolean })
-const emit = defineEmits(['new', 'agent', 'favorites', 'search', 'settings', 'session', 'menu', 'history-action', 'more', 'home', 'skill', 'catalog', 'tasks', 'onboarding', 'toggle'])
+const emit = defineEmits(['new', 'agent', 'favorites', 'search', 'settings', 'session', 'menu', 'history-action', 'more', 'home', 'tasks', 'onboarding', 'toggle'])
 const historyBody = ref(null)
 function menuPosition(id) {
   const row = historyBody.value?.querySelector(`[data-session="${id}"]`)
@@ -24,8 +24,6 @@ function menuPosition(id) {
     <button class="ai-new-chat" :title="collapsed ? '新对话' : undefined" @click="emit('new')"><AiIcon name="plus" :size="20" />新对话</button>
     <nav class="ai-agent-list" aria-label="功能导航">
       <button class="ai-sidebar-row" :class="{'is-active':view==='home'}" :title="collapsed ? '首页' : undefined" @click="emit('home')"><AiIcon name="grid" :size="16"/><span>首页</span></button>
-      <button class="ai-sidebar-row" :class="{'is-active':view==='knowledge'}" :aria-current="view==='knowledge' ? 'page' : undefined" :title="collapsed ? '知识库' : undefined" @click="emit('skill','knowledge')"><AiIcon name="file" :size="16"/><span>知识库</span></button>
-      <button class="ai-sidebar-row" :title="collapsed ? '专家与技能' : undefined" @click="emit('catalog')"><AiIcon name="grid" :size="16"/><span>专家与技能</span></button>
       <button class="ai-sidebar-row" :class="{'is-active':view==='tasks'}" :aria-current="view==='tasks' ? 'page' : undefined" :title="collapsed ? '定时任务' : undefined" @click="emit('tasks')"><AiIcon name="refresh" :size="16"/><span>定时任务</span></button>
       <button class="ai-sidebar-row" :class="{'is-active':view==='favorites'}" :aria-current="view==='favorites' ? 'page' : undefined" :title="collapsed ? '我的收藏' : undefined" aria-label="我的收藏" @click="emit('favorites')"><AiIcon name="star" :size="16"/><span>我的收藏</span></button>
     </nav>

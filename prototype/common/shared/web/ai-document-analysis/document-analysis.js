@@ -21,6 +21,16 @@ export const documentSamples = [
   },
   { id: 'TY20250811000001', type: '托运单', label: '待执行 · 工业品' },
   { id: 'QY2508191910391932', type: '运单', label: '运输执行', summary: '可查看本张运单的运输状态、执行节点和异常记录。' },
+  {
+    id: 'JH202611240001', type: '运输计划', label: '华盛矿业 · 11 月补运计划',
+    summary: '距计划完成还差 12 车次，按当前进度预计晚 4 天。',
+    findings: [
+      { label: '履约期限', text: '本期计划要求 11 月 30 日完成，按当前进度预计 12 月 4 日完成。' },
+      { label: '运量缺口', text: '需补运 12 车次。' },
+      { label: '运力安排', text: '可从智能调度查看当前可匹配的自有车，并按车辆实际可用时间安排补运。' },
+    ],
+    updates: ['正在读取计划期限与执行进度。', '正在核对剩余车次和预计完成时间。', '正在整理履约风险和补运建议。'],
+  },
 ]
 export const documentRunDuration = 3600
 export const conversationStorageKey = 'tms.ai-workbench.v1'
@@ -32,6 +42,11 @@ export function documentAnalysisStage(elapsed) {
 
 // 原型按模拟任务阶段展示工作摘要，文案与当前单据的数据范围保持一致。
 export function getDocumentAnalysisUpdates(task) {
+  if (task.analysisMode === 'fulfillment') return [
+    '正在核对约定运量和关联运单的签收净重。',
+    '正在比对未签收运单的载量、装货窗口和排班。',
+    '正在整理剩余运量和需要跟进的运单。',
+  ]
   const record = documentSamples.find(item => item.id === task.documentNo)
   if (!task.documentSnapshot && record?.updates) return record.updates
   return [
@@ -44,13 +59,13 @@ export function getDocumentAnalysisUpdates(task) {
 }
 
 export function isDocumentAnalysisRequest(question) {
-  return /(?:分析|评估|生成.{0,10}报告).{0,24}(?:托运单|运单|过磅单|入库单|这(?:一)?张单|当前单据|这(?:一)?单)/.test(question)
-    || /(?:托运单|运单|过磅单|入库单|这(?:一)?张单|当前单据|这(?:一)?单).{0,24}(?:分析一下|做.{0,8}分析|生成.{0,8}报告)/.test(question)
+  return /(?:分析|评估|生成.{0,10}报告).{0,24}(?:运输计划|托运单|运单|过磅单|入库单|这(?:一)?张单|当前单据|这(?:一)?单)/.test(question)
+    || /(?:运输计划|托运单|运单|过磅单|入库单|这(?:一)?张单|当前单据|这(?:一)?单).{0,24}(?:分析一下|做.{0,8}分析|生成.{0,8}报告)/.test(question)
 }
 
 export function resolveDocument(question, current) {
   const ids = question.toUpperCase().match(/[A-Z][A-Z0-9-]*\d[A-Z0-9-]*|\d{6,}/g) || []
-  const types = [...new Set((question.match(/托运单|过磅单|入库单|运单/g) || []))]
+  const types = [...new Set((question.match(/运输计划|托运单|过磅单|入库单|运单/g) || []))]
   const records = current ? [current, ...documentSamples.filter(item => item.id !== current.id)] : documentSamples
   const candidates = records.filter(item => !types.length || types.includes(item.type))
   if (ids.length) {
@@ -65,18 +80,20 @@ export function resolveDocument(question, current) {
   return { message: '请输入要分析的单号，或从下方选择。', candidates }
 }
 
-export function createDocumentAnalysis(record, question, sessionId) {
+export function createDocumentAnalysis(record, question, sessionId, analysisMode) {
+  const fulfillment = analysisMode === 'fulfillment' && record.id === 'WT202409030001'
   const startedAt = Date.now()
   return {
     id: crypto.randomUUID(),
     skillId: 'documents',
     skillName: '单据分析',
     sessionId,
-    title: record.type + '分析报告',
+    title: fulfillment ? '托运单履约进度分析' : record.type + '分析报告',
+    ...(fulfillment && { analysisMode }),
     documentType: record.type,
     documentNo: record.id,
     ...(record.snapshot && { documentSnapshot: record.snapshot }),
-    focus: ['业务概览', '执行情况'],
+    focus: fulfillment ? ['实际签收', '剩余排班'] : ['业务概览', '执行情况'],
     files: [],
     question,
     requirements: '',
@@ -152,6 +169,24 @@ function getConsignmentReport(task, snapshot) {
 }
 
 export function getDocumentReport(task) {
+  if (task.analysisMode === 'fulfillment') return {
+    title: task.title,
+    summary: '山西物产已签收 9,936 吨，剩余 64 吨中有 32 吨尚未确认装货时间。',
+    findings: [
+      { label: '完成量', text: '约定 10,000 吨，按关联运单的已签收净重累计完成 99.36%。' },
+      { label: '待跟进', text: 'SX-0312 已排车，需与装货点确认窗口后才能判断能否按约交完。' },
+    ],
+    process: ['已核对约定运量和实际签收。', '已核对剩余两票的运输节点。', '已定位待确认的装货窗口。'],
+    sections: [
+      section('约定与实际签收', '按托运单关联的有效签收记录汇总，在途货物在签收后计入完成量。', [
+        ['托运单', task.documentNo], ['约定运输', '10,000 吨'], ['实际签收', '9,936 吨'], ['尚待签收', '64 吨'],
+      ]),
+      section('剩余运单与排班', '两票合计 64 吨，现有排班在数量上覆盖剩余任务。', [
+        ['SX-0311 · 32 吨', '已装车在途，等待到场签收。'],
+        ['SX-0312 · 32 吨', '已排车，装货窗口待确认。请调度联系装货点核实可进场时间。'],
+      ]),
+    ],
+  }
   const record = documentSamples.find(item => item.id === task.documentNo)
   const snapshot = task.documentSnapshot || (task.documentNo === 'TY20250811000001' ? pendingConsignmentSample : null)
   if (snapshot) return getConsignmentReport(task, snapshot)
@@ -166,6 +201,8 @@ export function getDocumentReport(task) {
       section('承运商执行效能 · 93.45 分', record.findings[1].text),
       section('财务与回款健康 · 91.88 分', record.findings[2].text),
     )
+  } else if (task.documentType === '运输计划') {
+    for (const finding of record?.findings || []) sections.push(section(finding.label, finding.text))
   } else if (task.documentType === '托运单') {
     sections.push(
       section('货主与货物评估', '当前报告未取得完整的委托及货品明细。'),

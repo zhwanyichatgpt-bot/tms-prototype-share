@@ -7,7 +7,7 @@ const props = defineProps({ workspace: { type: Object, required: true } })
 const emit = defineEmits(['close', 'complete', 'learn'])
 
 const stops = [
-  { target: '.ai-sidebar', title: '左侧导航', text: '在这里开新对话，也能找回历史对话、查看知识库和专家与技能。', pose: '334 96 334 384' },
+  { target: '.ai-sidebar', title: '左侧导航', text: '在这里开新对话、找回历史对话，也可以查看定时任务和收藏。', pose: '334 96 334 384' },
   { target: '.ai-capability-panel', title: '推荐能力', text: '这里放的是推荐给你的能力。看到适合的可以直接用，也可以点「全部能力」继续找。', pose: '1338 497 334 384' },
   { target: '.ai-view-home .ai-composer', title: '向至小简提问', text: '有需求就直接告诉我。也可以在这里添加资料、引用知识或选择能力。', pose: '350 493 334 384' },
   { target: '.ai-results-panel', title: '工作成果', text: '做完的报告、方案等会出现在这里，下次回来还能找到。', pose: '1014 497 334 384' },

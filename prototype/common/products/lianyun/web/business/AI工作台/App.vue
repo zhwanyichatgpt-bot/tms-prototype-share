@@ -10,6 +10,7 @@ import AiSidebar from './components/AiSidebar.vue'
 import AiAccountEntry from './components/AiAccountEntry.vue'
 import AiAccountPanel from './components/AiAccountPanel.vue'
 import { useAccountDemo } from './account-demo.js'
+import { homeBriefs } from './home-briefs.js'
 import AiHome from './components/AiHome.vue'
 import { businessSuggestions, makeBusinessSuggestionReply } from './business-suggestions.js'
 import AiOnboarding from './components/AiOnboarding.vue'
@@ -69,7 +70,7 @@ const scheduled = useScheduledTasks()
 const { tasks: scheduledTasks, runs: scheduledRuns, results: scheduledResults } = scheduled
 const scheduledHistoryTaskId = ref(null)
 const scheduledEdit = ref(null)
-const completedResults = computed(() => [dailyBrief, ...scheduledResults.value, ...runs.value.filter(run => run.status === 'completed' && run.id !== dailyBrief.id)]
+const completedResults = computed(() => [...homeBriefs, dailyBrief, ...scheduledResults.value, ...runs.value.filter(run => run.status === 'completed' && run.id !== dailyBrief.id)]
   .sort((a,b) => (b.completedAt || b.startedAt) - (a.completedAt || a.startedAt)))
 const previewResultId = ref(null)
 const resultExpanded = ref(false)
@@ -95,6 +96,9 @@ const router = useRouter()
 const homeHandoff = window.history.state?.systemHomeAi
 const businessContext = ref(['detail', 'selected', 'filtered'].includes(homeHandoff?.context?.kind) ? homeHandoff.context : null)
 const onboardingStorageKey = 'tms.ai-workbench.onboarding.v1'
+const homeContextRecords = computed(() => businessContext.value?.records?.length
+  ? businessContext.value.records
+  : businessContext.value?.record ? [businessContext.value.record] : [])
 const showOnboarding = ref(false)
 const activeLesson = ref(null)
 const seenLessons = new Set()
@@ -484,7 +488,7 @@ function openKnowledgeSource(source) {
   }
 }
 function toggleTag(tag){selectedTags.value=selectedTags.value.includes(tag)?selectedTags.value.filter(t=>t!==tag):[...selectedTags.value,tag]}
-function submitDocumentQuestion(question) {
+function submitDocumentQuestion(question, analysisMode) {
   if (!question) {
     notify('请输入要分析的系统单据')
     return
@@ -505,7 +509,7 @@ function submitDocumentQuestion(question) {
   const answer = { title: resolution.message || '单据分析', reasoning: [], sections: [] }
   const response = { id: uid('answer'), role: 'assistant', answer }
   if (resolution.record) {
-    const run = createDocumentAnalysis(resolution.record, question, session.id)
+    const run = createDocumentAnalysis(resolution.record, question, session.id, analysisMode)
     runs.value.unshift(run)
     session.title = run.title + ' · ' + run.documentNo
     response.runId = run.id
@@ -571,8 +575,8 @@ function buildReply(session, question, questionIndex, contextRun) {
     const sources = previousKnowledgeSources(session.messages, questionIndex, question.knowledgeScopeId)
     return makeKnowledgeAnswer(question.text, question.knowledgeScopeId, sources)
   }
-  if (contextRun?.resultType === 'brief') return makeBriefReply(question.text)
-  if (contextRun?.resultType === 'scheduled-brief') return {
+  if (contextRun?.resultType === 'brief' && !contextRun.role) return makeBriefReply(question.text)
+  if (contextRun?.role || contextRun?.resultType === 'scheduled-brief') return {
     title: contextRun.summary,
     reasoning: contextRun.reasoning,
     sections: contextRun.sections.map(section => ({ heading: section.title, paragraphs: [section.text] })),
@@ -762,7 +766,7 @@ onUnmounted(()=>{clearTimeout(generationTimer);clearTimeout(toastTimer);window.s
     <div class="ai-workbench-frame" @click="menuId=null">
       <TmsAiWorkbenchShell fluid site-name="楹联集运站" organization-name="企业名称企业名称企业企业名称..." :date-text="workspaceDateText" weather-text="24℃ 多云" :tabs="[{key:'ai',label:'至小简'}]" active-tab-key="ai" :nav-items="navigation" active-nav="ai" @go-workbench="goWorkbench" @switch-tab="newChat()" @close-tab="newChat()" @navigate="key=>key==='ai'?newChat():overlay='more'" @menu-select="notify('当前原型聚焦AI工作台')">
         <template #menu-extra><AssistantEntry workspace @workspace="businessContext=null;newChat()" /></template>
-        <AiSidebar :agents="orderedAgents" :sessions="sessions" :active-agent="activeAgentId" :active-session="activeSessionId" :view="view" :menu-id="menuId" :collapsed="sidebarCollapsed" @toggle="sidebarCollapsed = !sidebarCollapsed" @new="newChat()" @agent="newChat" @favorites="openFavorites" @search="overlay='search'" @settings="overlay='agents'" @more="overlay='more'" @session="openSession" @menu="id=>menuId=menuId===id?null:id" @history-action="historyAction" @home="newChat()" @skill="openSkill" @catalog="openCatalog" @tasks="openScheduledTasks()" @onboarding="closeLearning();showOnboarding=true">
+        <AiSidebar :agents="orderedAgents" :sessions="sessions" :active-agent="activeAgentId" :active-session="activeSessionId" :view="view" :menu-id="menuId" :collapsed="sidebarCollapsed" @toggle="sidebarCollapsed = !sidebarCollapsed" @new="newChat()" @agent="newChat" @favorites="openFavorites" @search="overlay='search'" @settings="overlay='agents'" @more="overlay='more'" @session="openSession" @menu="id=>menuId=menuId===id?null:id" @history-action="historyAction" @home="newChat()" @tasks="openScheduledTasks()" @onboarding="closeLearning();showOnboarding=true">
           <template #account>
             <AiAccountEntry
               :collapsed="sidebarCollapsed"
@@ -805,7 +809,7 @@ onUnmounted(()=>{clearTimeout(generationTimer);clearTimeout(toastTimer);window.s
             <footer v-if="managingFavorites" class="ai-selection-bar"><label><input type="checkbox" :checked="visibleFavorites.length>0&&selectedFavorites.length===visibleFavorites.length" @change="selectedFavorites=$event.target.checked?visibleFavorites.map(f=>f.id):[]" />全选</label><button class="ai-primary ai-rounded" :disabled="!selectedFavorites.length" @click="removeFavorites">取消收藏</button></footer>
           </template>
           <template v-else>
-            <div class="ai-conversation-pane" :class="{ 'has-report': !!(openReport || previewResult) }">
+            <div class="ai-conversation-pane" :class="{ 'has-report': !!(openReport || previewResult), 'daily-pane': view==='home' && !activeExpert }">
             <header v-if="view==='chat' || businessContext" class="ai-conversation-header">
               <h1 v-if="view==='chat'">{{ activeSession?.title || '新对话' }}</h1>
               <button v-if="activeConversationResult?.resultType==='scheduled-brief'" class="ai-back" @click="openScheduledTasks(activeConversationResult.taskId)">返回执行记录</button>
@@ -817,13 +821,15 @@ onUnmounted(()=>{clearTimeout(generationTimer);clearTimeout(toastTimer);window.s
               <img :src="asset('agent-dispatch.svg')" alt=""/><h1>{{ activeExpert.name }}</h1><p>{{ activeExpert.description }}</p>
               <h3>试试这样问我</h3><button v-for="question in activeExpert.questions" :key="question" class="ai-expert-example" @click="draft=question">{{ question }}</button>
             </section>
-            <AiHome v-else-if="view!=='chat'" :results="completedResults" :promotion="promotion" :suggestions="homeSuggestions" @suggestion="openBusinessSuggestion" @promotion="openPromotion" @skill="openSkill" @run="openResultPreview" @catalog="openCatalog">
+            <component :is="view === 'home' && !activeExpert ? AiHome : 'div'" class="ai-input-area"
+              :context-records="view === 'home' && !activeExpert ? homeContextRecords : undefined"
+              @example="draft = $event" @analyze="submitDocumentQuestion" @supplement="openSkill('waybill-supplement')" @skill="openSkill">
               <template #onboarding>
                 <AiOnboarding v-if="showOnboarding" :workspace="host" @close="closeOnboarding" @complete="rememberOnboarding" @learn="openOnboardingTopic" />
               </template>
-            </AiHome>
             <AiComposer :expert-name="activeExpert?.name" :context-placeholder="schedulePlaceholder || (activeExpert ? '告诉专家你的问题，或选择上方示例开始' : activeConversationResult?.resultType==='scheduled-brief' ? '针对这份简报继续提问' : activeConversationResult ? '针对这份早报继续提问' : undefined)" v-if="!actionMode" v-model="draft" :document-skill="documentSkillActive" :supplement-skill="supplementSkillActive" @remove-supplement-skill="supplementSkillActive=false;supplementTaskKey=''" @remove-document-skill="documentSkillActive=false;closeLearning()" :model="model" :agents="orderedAgents" :selected-tags="selectedTags" :deep="deep" :attachments="attachments" :quote="quote" :knowledge-scope="activeKnowledge?.name" @remove-knowledge="removeKnowledge" :show-tags="false" :show-model="false" :homepage="view==='home'" :reference-skills="referenceSkills" @choose-skill="referenceChatSkill" @knowledge="knowledgePicker=true" :generating="generating" @tag="toggleTag" @deep="deep=!deep" @model="id=>id?modelId=id:newChat()" @files="addFiles" @remove-file="id=>attachments=attachments.filter(f=>f.id!==id)" @remove-quote="quote=null" @submit="submitQuestion" @stop="stopGenerating" />
             <footer v-else class="ai-selection-bar"><span>{{ actionMode==='share'?'分享对话':'收藏对话' }}</span><small v-if="actionMode==='share'">*内容由AI生成，不能完成保障真实性，仅作参考</small><label><input type="checkbox" :checked="selectedMessages.length===activeSession.messages.filter(m=>!m.pending).length" @change="selectedMessages=$event.target.checked?activeSession.messages.filter(m=>!m.pending).map(m=>m.id):[]" />全选</label><button class="ai-outline ai-rounded" @click="actionMode=null">取消</button><button class="ai-primary ai-rounded" :disabled="!selectedMessages.length" @click="actionMode==='share'?saveShareImage():saveFavorite()">{{ actionMode==='share'?'保存为图片':'收藏对话' }}</button></footer>
+            </component>
             </div>
             <AiDocumentReport v-if="view==='chat' && openReport" :key="openReport.id" :run="openReport" :expanded="resultExpanded" @expand="resultExpanded=!resultExpanded" @close="openReportId=null;resultExpanded=false" />
           </template>
