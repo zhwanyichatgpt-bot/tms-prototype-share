@@ -3,7 +3,7 @@
 import { nextTick, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import heroImg from '../assets/home-scenes/hero-logistics.png'
-import robotImg from '../assets/home-scenes/robot-zhixiaojian.png'
+import mascotImg from '../../托运单管理/详情/assets/xiaojian-mascot.png'
 import { heroExamples, homeScenes, valueIconPaths, valueKinds } from '../home-scenes.js'
 import AiSceneDetail from './AiSceneDetail.vue'
 
@@ -55,7 +55,7 @@ function handleTryFromDetail(text) {
     <!-- 首屏：统一入口 -->
     <header class="hero">
       <img class="hero-bg" :src="heroImg" alt="" aria-hidden="true" />
-      <img class="hero-robot" :src="robotImg" alt="至小简" />
+      <img class="hero-robot" :src="mascotImg" alt="至小简" />
       <div class="hero-main">
         <span class="hero-tag">至小简 · 你的物流 AI 助手</span>
         <h1>把繁琐的物流活交给<em>至小简</em></h1>
@@ -131,7 +131,7 @@ function handleTryFromDetail(text) {
 /* 首屏 */
 .hero { position: relative; overflow: hidden; min-height: 280px; padding: 32px 40px; border-radius: 24px; background: #f4f7fd; box-shadow: 0 8px 30px rgb(47 107 255 / 6%); }
 .hero-bg { position: absolute; inset: 0 0 0 auto; height: 100%; width: auto; max-width: 70%; object-fit: cover; object-position: right center; pointer-events: none; }
-.hero-robot { position: absolute; right: 34%; bottom: 8px; width: 150px; filter: drop-shadow(0 10px 24px rgb(47 107 255 / 25%)); pointer-events: none; }
+.hero-robot { position: absolute; right: 34%; bottom: 8px; width: 150px; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 10px 24px rgb(47 107 255 / 25%)); pointer-events: none; }
 .hero-main { position: relative; z-index: 1; width: min(620px, 56%); }
 .hero-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgb(47 107 255 / 10%); color: #2f6bff; font-size: 13px; }
 .hero h1 { margin: 12px 0 8px; font-size: 36px; font-weight: 700; line-height: 1.25; letter-spacing: 0; }

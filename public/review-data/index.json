@@ -39,12 +39,12 @@
       "baseVersionId": null,
       "targetReleaseDate": "2026-11-11",
       "status": "in_progress",
-      "revision": "R20",
+      "revision": "R21",
       "publishedAt": "2026-11-11T11:51:05.906Z",
       "lastPublishedAt": "2026-11-11T11:51:05.906Z",
       "completedAt": null,
       "createdAt": "2026-11-11T11:51:05.885Z",
-      "updatedAt": "2026-12-02T11:48:54.705Z"
+      "updatedAt": "2026-12-02T13:15:41.007Z"
     },
     {
       "id": "TMS-COMMON-202609-01",
@@ -137,5 +137,5 @@
       "updatedAt": "2026-08-22T09:09:20.278Z"
     }
   ],
-  "updatedAt": "2026-11-17T06:58:55.090Z"
+  "updatedAt": "2026-12-02T13:15:41.007Z"
 }
