@@ -58,7 +58,9 @@ const abilityTypes = {
 
 function typeStyle(type, placement) {
   const palette = abilityTypes[type]
-  return { color: palette.color, backgroundColor: palette[placement] }
+  return placement === 'pill'
+    ? { color: '#2f6bff', backgroundColor: '#eef4ff' }
+    : { color: '#5b6475', backgroundColor: '#f1f3f7' }
 }
 
 function handleTry() {
@@ -185,6 +187,7 @@ function closeDialog() {
           <div class="compare-row">
             <div class="compare-card is-before">
               <span class="compare-label">以前</span>
+              <div v-if="activeAbility.beforeHeadline" class="before-headline">{{ activeAbility.beforeHeadline }}</div>
               <p class="compare-desc">{{ activeAbility.before }}</p>
             </div>
             <div class="compare-arrow" aria-hidden="true">
@@ -199,8 +202,28 @@ function closeDialog() {
             </div>
           </div>
 
+          <!-- 以你的业务为例 -->
+          <div class="section-block is-case">
+            <div class="business-case">
+              <div class="case-head">
+                <span class="case-icon-wrap" aria-hidden="true">
+                  <svg class="case-icon" viewBox="0 0 24 24">
+                    <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 12h6M9 16h4" />
+                  </svg>
+                </span>
+                <h5>以你的业务为例</h5>
+              </div>
+              <p class="case-text">
+                <template v-for="(seg, i) in segments(activeAbility.businessCase)" :key="i">
+                  <strong v-if="seg.strong">{{ seg.text }}</strong>
+                  <template v-else>{{ seg.text }}</template>
+                </template>
+              </p>
+            </div>
+          </div>
+
           <!-- 怎么用（4步） -->
-          <div class="section-block">
+          <div class="section-block is-steps">
             <h5>怎么用</h5>
             <ol class="steps-grid">
               <li v-for="(step, idx) in activeAbility.steps" :key="step" class="step-item">
@@ -212,22 +235,6 @@ function closeDialog() {
                 <span class="step-text">{{ step }}</span>
               </li>
             </ol>
-          </div>
-
-          <!-- 以你的业务为例 -->
-          <div class="section-block">
-            <h5>以你的业务为例</h5>
-            <div class="business-case">
-              <svg class="case-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 12h6M9 16h4" />
-              </svg>
-              <p class="case-text">
-                <template v-for="(seg, i) in segments(activeAbility.businessCase)" :key="i">
-                  <strong v-if="seg.strong">{{ seg.text }}</strong>
-                  <template v-else>{{ seg.text }}</template>
-                </template>
-              </p>
-            </div>
           </div>
 
           <!-- 底部去试试行动条 -->
@@ -391,8 +398,8 @@ function closeDialog() {
   gap: 6px;
   padding: 12px 16px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--vc) 6%, white);
-  border: 1px solid color-mix(in srgb, var(--vc) 10%, transparent);
+  background: #f7f9fc;
+  border: 1px solid #eef1f6;
 }
 
 .hv-label {
@@ -401,10 +408,11 @@ function closeDialog() {
   gap: 5px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--vc);
+  color: #1f2633;
 }
 
 .hv-label svg {
+  color: #2f6bff;
   width: 15px;
   height: 15px;
   fill: none;
@@ -564,8 +572,8 @@ function closeDialog() {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 22px 32px 26px 28px;
+  gap: 16px;
+  padding: 22px 32px 24px 28px;
 }
 
 .panel-head {
@@ -594,7 +602,7 @@ function closeDialog() {
 }
 
 .panel-summary {
-  margin: 6px 0 0;
+  margin: 5px 0 0;
   font-size: 13.5px;
   line-height: 1.5;
   color: #5b6475;
@@ -611,97 +619,224 @@ function closeDialog() {
   line-height: 1.4;
 }
 
-/* 以前 -> 现在 */
+/* 以前 -> 现在：左弱右亮，拉开前后反差但不压过业务案例 */
 .compare-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .compare-card {
+  position: relative;
+  overflow: hidden;
   align-self: stretch;
   display: flex;
   flex-direction: column;
-  padding: 15px 18px;
-  border-radius: 14px;
+  padding: 13px 16px;
+  border-radius: 12px;
 }
 
 .compare-card.is-before {
-  background: #f6f8fb;
-  border: 1px solid #edf1f7;
+  background: #f8f9fc;
+  border: 1px solid #ebeff5;
 }
 
 .compare-card.is-now {
-  background: linear-gradient(135deg, #eef4ff 0%, #f5f9ff 100%);
-  border: 1px solid #dce8ff;
+  padding-left: 18px;
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 55%);
+  border: 1px solid #d4e3ff;
+  box-shadow: 0 3px 12px rgb(47 107 255 / 5%);
+}
+
+.compare-card.is-now::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #2f6bff;
 }
 
 .compare-label {
-  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
 }
 
+.compare-label::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
 .compare-card.is-before .compare-label {
-  color: #7b8499;
+  color: #8c95a6;
+}
+
+.compare-card.is-before .compare-label::before {
+  background: #c1c9d6;
 }
 
 .compare-card.is-now .compare-label {
   color: #2f6bff;
 }
 
+.compare-card.is-now .compare-label::before {
+  background: #2f6bff;
+}
+
+.before-headline {
+  margin-top: 6px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #5b6475;
+}
+
 .compare-desc {
-  margin: 6px 0 0;
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: #4a5263;
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #7b8499;
 }
 
 .now-headline {
   margin-top: 6px;
-  font-size: 22px;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.35;
   color: #2f6bff;
 }
 
 .now-sub {
-  margin: 6px 0 0;
+  margin: 5px 0 0;
   font-size: 13px;
-  line-height: 1.55;
-  color: #4a5263;
+  line-height: 1.6;
+  color: #3d4558;
 }
 
 .compare-arrow {
   display: grid;
   place-items: center;
-  color: #94a3b8;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #eef4ff;
+  color: #2f6bff;
 }
 
 .compare-arrow svg {
-  width: 18px;
-  height: 18px;
+  width: 15px;
+  height: 15px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 /* 区块标题 */
 .section-block h5 {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-size: 14px;
   font-weight: 700;
   color: #1f2633;
 }
 
-/* 怎么用（4 步） */
+/* 以你的业务为例：右栏视觉重心 */
+.business-case {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 20px 18px 22px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e6ebf3;
+  box-shadow: 0 4px 16px rgb(15 23 42 / 5%);
+}
+
+.business-case::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #2f6bff;
+}
+
+.case-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.case-icon-wrap {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #eef4ff;
+  color: #2f6bff;
+}
+
+.case-icon {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.case-head h5 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #1f2633;
+}
+
+.case-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: #1f2633;
+}
+
+.case-text strong {
+  color: #2f6bff;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 怎么用（4 步）：弱化为轻量辅助信息 */
+.section-block.is-steps {
+  padding-top: 2px;
+}
+
+.section-block.is-steps h5 {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #858e9e;
+}
+
 .steps-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -718,10 +853,10 @@ function closeDialog() {
 .step-item:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: 20px;
-  left: calc(50% + 26px);
-  right: calc(-50% + 14px);
-  border-top: 1.5px dashed #d3dceb;
+  top: 14px;
+  left: calc(50% + 20px);
+  right: calc(-50% + 12px);
+  border-top: 1px dashed #dfe5ef;
   pointer-events: none;
 }
 
@@ -730,64 +865,29 @@ function closeDialog() {
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: #eef4ff;
-  color: #2f6bff;
+  background: #f4f6fa;
+  border: 1px solid #e6ebf3;
+  color: #7b8499;
 }
 
 .step-icon svg {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .step-text {
-  margin-top: 10px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: #4a5263;
-}
-
-/* 以你的业务为例 */
-.business-case {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: #fff9ec;
-  border: 1px solid #fdeac4;
-}
-
-.case-icon {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: #c27821;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.case-text {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: #4a3f2f;
-}
-
-.case-text strong {
-  font-weight: 700;
-  color: #1f2633;
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6b7487;
 }
 
 /* 去试试行动条 */
@@ -796,10 +896,10 @@ function closeDialog() {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 12px 10px 16px;
-  border-radius: 14px;
-  background: #f2f6ff;
-  border: 1px solid #e2ecff;
+  padding: 9px 10px 9px 16px;
+  border-radius: 12px;
+  background: #f8faff;
+  border: 1px solid #e1ebff;
 }
 
 .try-prompt {
@@ -807,9 +907,9 @@ function closeDialog() {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  color: #2f6bff;
-  font-size: 13.5px;
-  font-weight: 600;
+  color: #3d4558;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .try-prompt svg {
@@ -817,7 +917,7 @@ function closeDialog() {
   width: 16px;
   height: 16px;
   fill: none;
-  stroke: currentColor;
+  stroke: #2f6bff;
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -831,12 +931,12 @@ function closeDialog() {
 
 .try-btn {
   flex: none;
-  padding: 9px 26px;
+  padding: 8px 24px;
   border: 0;
   border-radius: 10px;
   background: #2f6bff;
   color: #ffffff;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.16s, box-shadow 0.16s;
@@ -867,6 +967,7 @@ function closeDialog() {
   }
 
   .compare-arrow {
+    justify-self: center;
     transform: rotate(90deg);
   }
 

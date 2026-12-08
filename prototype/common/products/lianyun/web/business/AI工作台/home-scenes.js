@@ -2,6 +2,7 @@
 // 口径：discussions/common/products/lianyun/2026-11-26_至小简AI助手评审/07_五大能力五级思维导图.md
 // 设计稿：design/common/products/lianyun/web/2026-12-01-至小简AI工作台场景首页设计稿/场景首页-codex-v4.png
 // 使用量（usage）为原型示例数字，上线前需与研发确认统计口径
+// 场景卡各展示一条按客户业务数据生成的价值行：doc 单据与状态 / lines 业务信息 / reason 人工原因 / ai 解法 / gain 收益 / action 主按钮；数字为原型示例
 
 import { homeSceneDetails } from './home-scene-details.js'
 import quoteImg from './assets/home-scenes/scene-quote.png'
@@ -47,11 +48,21 @@ export const homeScenes = [
     usage: '累计出报价 4.2 万份',
     slogan: '报价快一步，利润和选择都算清',
     values: [
-      { kind: 'labor', label: '省人工', text: '**1.5 小时 → 5 分钟**出报价草稿' },
-      { kind: 'earn', label: '多挣钱', text: '算清分段毛利，不接亏本单' },
+      {
+        kind: 'loss', label: '联运报价不漏项', gain: '这单少亏 1.8 万',
+        doc: '报价方案',
+        lines: [
+          { icon: 'party', text: '福欣特钢 · 钢材 2,000 吨' },
+          { icon: 'route', text: '公水联运：三明 → 马尾港 → 天津' },
+          { icon: 'metric', text: '预估 128 元/吨，实际 137 元/吨' },
+        ],
+        reason: '报价时漏了马尾港港杂费和到港后的二次短驳，联运段多，人工逐段拼费用最容易漏',
+        ai: 'AI 按每段实际费用拼出成本，短驳、港杂、装卸一项不落',
+        action: { text: '看这单成本差在哪', target: '报价方案', carry: '福欣特钢这单的预估成本与实际成本对比' },
+      },
     ],
     abilities: ['生成报价草稿', '报价毛利测算', '多家智能比价'],
-    example: '给今晚截止的 5 票货出报价草稿',
+    example: '核对华盛三明经马尾港到天津这单的联运成本',
     detail: homeSceneDetails.quote,
   },
   {
@@ -59,102 +70,43 @@ export const homeScenes = [
     usage: '累计建单 38.6 万单',
     slogan: '微信、表格、照片扔进来，单据就录好',
     values: [
-      { kind: 'labor', label: '省人工', text: '**20 分钟 → 3 分钟**' },
-      { kind: 'error', label: '少出错', text: '自动标缺漏，少退单重改' },
+      {
+        kind: 'labor', label: '一句话建单', gain: '26 分钟 → 3 分钟',
+        doc: '托运单 · 待执行',
+        lines: [
+          { icon: 'party', text: '华盛 · 原煤 600 吨' },
+          { icon: 'route', text: '龙岩矿区 → 三明二钢' },
+          { icon: 'metric', text: '这张托运单手动填写 26 分钟' },
+        ],
+        reason: '货品、吨数、装卸地址、联系人，都要对着聊天记录一项项敲进去',
+        ai: '发图片或一段话，AI 3 分钟生成托运单，核对后就能发布',
+        action: { text: '去 AI 建托运单', page: 'waybillManage' },
+      },
     ],
     abilities: ['建托运单', '建运输计划', { name: '识别磅单箱号', badge: '新' }],
     example: '把这张发货表建成托运单',
-    detail: {
-      values: [
-        { kind: 'labor', label: '省人工', text: '**20 分钟 → 3 分钟** 录一票托运单' },
-        { kind: 'error', label: '少出错', text: '自动标缺漏，少退单重改' },
-        { kind: 'template', label: '免改模板', text: '车队原表直接补录，不用重调格式' },
-      ],
-      intro: '微信里的发货要求、订舱单、已确认的报价，AI 读成托运单和联运主子计划草稿，核对后就能发。车队的线下运输表不用改模板直接补录，导表报错时自动转过来。司机拍的磅单和箱号自动读数回填。',
-      roles: ['货主', '货代', '承运商', '调度', '跟单', '运单经办'],
-      abilities: [
-        {
-          id: 'waybill',
-          type: '智办',
-          name: '建托运单',
-          summary: '微信里的话、截图或发货表，直接转成托运单',
-          before: '照着聊天记录和表格逐个手敲装卸点，敲错地址或规格就被退回重改',
-          nowHeadline: '20 分钟 → 3 分钟',
-          nowSub: '核对一下就能发，也少填错重改',
-          steps: [
-            '发微信文字、截图或表格',
-            'AI 读出货品、吨数、装卸点',
-            '生成托运单草稿，标出缺漏',
-            '你核对后发布',
-          ],
-          businessCase: '你上月手工录了 **60 票** 托运单、敲了 **480 个** 装卸点，其中 **4 票** 因填错撤回重改过',
-          example: '把这张发货表建成托运单',
-        },
-        {
-          id: 'plan',
-          type: '智办',
-          name: '建运输计划',
-          summary: '微信发来的需求、订舱单或已确认报价，直接转成计划',
-          before: '报价确认完，还得把路线、中转港站和好几段子计划重新手动敲进系统，多式联运拆段最容易漏',
-          nowHeadline: '40 分钟 → 5 分钟',
-          nowSub: '路线和中转点自动带进去，核对完就能保存',
-          steps: [
-            '选已确认报价或传需求表、订舱单',
-            'AI 拆出公铁水执行段和中转点',
-            '生成主计划和子计划草稿',
-            '你核对后保存',
-          ],
-          businessCase: '你上月手动拆录了 **27 个** 多式联运子计划；手头还有 **3 份** 刚确认的报价待转成运输计划',
-          example: '把华盛刚确认的报价转成运输计划',
-        },
-        {
-          id: 'weighbridge',
-          type: '智办',
-          name: '识别磅单箱号',
-          badge: '新',
-          summary: '磅单、箱号拍照传上来，自动读数填进任务',
-          before: '每天几百张磅单和箱号照片，一张张放大看图手敲净重和箱号，抄错一个数月底就对不上账',
-          nowHeadline: '520 张只核 12 张',
-          nowSub: '只看字迹模糊或吨数异常的单子，省事又少抄错',
-          steps: [
-            '司机拍磅单或箱号上传',
-            'AI 读出毛皮净重、箱号和时间',
-            '自动写进对应运输任务',
-            '你只核对标出的异常单',
-          ],
-          businessCase: '你们上月手动看图录了 **1,200 多张** 磅单，改过 **7 次** 抄错的净重和箱号；今天新传上来 **38 张** 还没录',
-          example: '识别今天新传的 38 张磅单',
-        },
-        {
-          id: 'supplement',
-          type: '智办',
-          name: '运单补录',
-          summary: '车队发来的线下运输表，不用改模板直接补录，导表报错时也能直接转过来',
-          before: '各家车队的运输表格式五花八门，往系统导入模板里硬套，表头稍不对就报错打回，得反复改表重传',
-          nowHeadline: '1 天半 → 15 分钟',
-          nowSub: '补录 186 车，原表直接读，不再反复改表重传',
-          steps: [
-            '上传车队原始 Excel 运输表',
-            'AI 识别车牌、吨数、装卸时间',
-            '自动匹配对应计划和任务',
-            '预填到批量补录页，你核对提交',
-          ],
-          businessCase: '你本月手动整理导表 **6 次**（共补录 **410 车**），其中 **2 次** 因模板格式对不上报错，退回重改了 **14 行**',
-          example: '把车队这份运输表补录进系统',
-        },
-      ],
-    },
+    detail: homeSceneDetails.order,
   },
   {
     id: 'dispatch', name: 'AI 调度', image: dispatchImg, tint: '#E8F8F7',
     usage: '累计排车 21.3 万车次',
-    slogan: '自有车外协车一起排，少空跑不误期',
+    slogan: '就近派车、配好回程，车不空跑',
     values: [
-      { kind: 'labor', label: '省人工', text: '**1 小时 → 10 分钟**排好明天的车' },
-      { kind: 'earn', label: '多挣钱', text: '回程配货，少空跑一趟省约 **1,500 元**' },
+      {
+        kind: 'loss', label: '回程不空跑', gain: '一趟省约 1,300 元',
+        doc: '运输任务 · 已完成',
+        lines: [
+          { icon: 'party', text: '闽A·3K217 · 鼎信钢材' },
+          { icon: 'route', text: '福州 → 三明二钢，卸货后空返福州' },
+          { icon: 'metric', text: '空驶 260 公里' },
+        ],
+        reason: '三明二钢就有回福州的公路运输计划还没派车，人工却从福州另派了一台空车',
+        ai: 'AI 在车辆卸货前，就把回程公路运输计划匹配给这台车',
+        action: { text: '去调度中心匹配', target: '调度中心', carry: '三明二钢 → 福州的待指派公路运输计划和闽A·3K217' },
+      },
     ],
-    abilities: ['生成派车方案', '车队与司机评估', '回程货源推荐'],
-    example: '用返程车先排明天的车',
+    abilities: ['生成派车方案', '司机与车辆评估', '回程货源推荐'],
+    example: '把三明二钢回福州的运输计划匹配给闽A·3K217',
     detail: homeSceneDetails.dispatch,
   },
   {
@@ -162,8 +114,18 @@ export const homeScenes = [
     usage: '累计跟踪 9.8 万单',
     slogan: '拉了多少、会不会晚，提前知道',
     values: [
-      { kind: 'loss', label: '少亏钱', text: '提前**一两天**看出赶不上船期' },
-      { kind: 'labor', label: '省人工', text: '有变化才提醒，不用天天刷' },
+      {
+        kind: 'loss', label: '大单按期拉完', gain: '提前 6 天预警',
+        doc: '托运单 · 运输中',
+        lines: [
+          { icon: 'party', text: '永盛煤业 · 原煤 4 万吨' },
+          { icon: 'route', text: '龙岩矿区 → 永安水泥厂' },
+          { icon: 'metric', text: '剩 6 天，预计 4,500 吨拉不完' },
+        ],
+        reason: '平时只看到有车在拉，没人按剩余量和截止日倒算，发现时已来不及加车',
+        ai: 'AI 每天按发运速度倒算交期，落后就提醒，并排好补运方案',
+        action: { text: '看补运方案', page: 'waybillDetail' },
+      },
     ],
     abilities: ['托运单履约分析', '联运衔接研判', '预计晚到提醒'],
     example: '华盛这批原煤能按期拉完吗',
@@ -172,13 +134,23 @@ export const homeScenes = [
   {
     id: 'risk', name: 'AI 风控', image: riskImg, tint: '#FFEFEF',
     usage: '累计核查 15.4 万条异常',
-    slogan: '先查清异常原因，扣款拿得出凭证',
+    slogan: '在途风险早发现，高危报警不漏掉',
     values: [
-      { kind: 'loss', label: '少亏钱', text: '超损扣款有凭证可谈' },
-      { kind: 'labor', label: '省人工', text: '自动归集证据，少人工核查' },
+      {
+        kind: 'loss', label: '高危报警不漏', gain: '418 条筛出 12 条',
+        doc: '运输任务 · 运输中',
+        lines: [
+          { icon: 'party', text: '闽A·5H088 · 李师傅' },
+          { icon: 'route', text: '近 7 天在途报警 418 条' },
+          { icon: 'metric', text: '凌晨连续行驶 5 小时 20 分' },
+        ],
+        reason: '报警太多调度看不过来，疲劳驾驶、持续超速混在正常短停里没人处理',
+        ai: 'AI 按风险分级，高危报警当场推给调度并标明原因',
+        action: { text: '看高危报警', target: '运输任务轨迹', carry: '近 7 天 12 条高危报警及对应车辆' },
+      },
     ],
-    abilities: ['在途风险研判', '路耗超损核查', '反复异常车队提醒'],
-    example: 'YD-6033 超损 0.7 吨，查查原因',
+    abilities: ['在途风险研判', '路耗超损核查', '反复异常司机提醒'],
+    example: '闽A·6M550 凌晨这次停车是怎么回事',
     detail: homeSceneDetails.risk,
   },
   {
@@ -186,11 +158,21 @@ export const homeScenes = [
     usage: '累计对账 126 万行',
     slogan: '出单、对账、导出、查回款一条线',
     values: [
-      { kind: 'labor', label: '省人工', text: '286 行对账 **1 分钟**' },
-      { kind: 'cash', label: '早回款', text: '差异逐车标清，不卡当月开票' },
+      {
+        kind: 'cash', label: '对账不卡开票', gain: '当天就能开票',
+        doc: '运单 · 结算中',
+        lines: [
+          { icon: 'party', text: '山西物产 · 286 车、64 万元' },
+          { icon: 'route', text: '对方对账表差 3,200 元没对平' },
+          { icon: 'metric', text: '已经卡了 4 天没开票' },
+        ],
+        reason: '对方的表列名和系统对不上，只能一行行用眼睛对，差几百块也找不出是哪车',
+        ai: '传对账表，AI 逐车对齐，差在哪车、什么原因一次列清',
+        action: { text: '去对账', page: 'transportSettlement' },
+      },
     ],
     abilities: ['生成结算单', '智能逐车对账', '按客户格式导出'],
-    example: '核对山西物产 11 月对账单',
+    example: '核对山西物产 11 月对账表',
     detail: homeSceneDetails.settlement,
   },
   {
@@ -198,11 +180,21 @@ export const homeScenes = [
     usage: '累计出报告 3.6 万份',
     slogan: '钱赚在哪、漏在哪，老板一眼看清',
     values: [
-      { kind: 'see', label: '看得清', text: '哪台车亏、哪条线掉毛利' },
-      { kind: 'trace', label: '追得到', text: '毛利下滑查到具体运单' },
+      {
+        kind: 'see', label: '毛利掉在哪', gain: '定位 3.4 万漏损',
+        doc: '运单 · 已完成',
+        lines: [
+          { icon: 'party', text: '三明—福州线 · 本月 180 张运单' },
+          { icon: 'route', text: '毛利率降了 6.5 个点' },
+          { icon: 'metric', text: '少赚 3.4 万元' },
+        ],
+        reason: '车没少跑钱却少了，总表只看得到总数，看不出钱多花在哪',
+        ai: 'AI 追到 26 张在三明二钢压车超 12 小时的运单',
+        action: { text: '看毛利归因', target: '经营分析报告', carry: '三明—福州线本月毛利变化及相关运单' },
+      },
     ],
     abilities: ['经营早报与预警', '月度经营报告', '毛利变化归因'],
-    example: '出一份 11 月经营分析报告',
+    example: '三明—福州线这个月毛利为什么降了',
     detail: homeSceneDetails.business,
   },
   {
@@ -210,11 +202,21 @@ export const homeScenes = [
     usage: '累计检索 52 万次',
     slogan: '单据数据随口查，规则操作随时问',
     values: [
-      { kind: 'labor', label: '省时间', text: '不用翻系统、不用等回复' },
-      { kind: 'learn', label: '好上手', text: '新人也能照规矩办' },
+      {
+        kind: 'labor', label: '进度一问就清', gain: '一句话拿到进度',
+        doc: '托运单 · 运输中',
+        lines: [
+          { icon: 'party', text: '龙麟建材 · 熟料 8,000 吨' },
+          { icon: 'route', text: '永安厂 → 福州港' },
+          { icon: 'metric', text: '下挂 152 张运单，分在 3 个页面' },
+        ],
+        reason: '已拉吨数、在途车辆、交期分散在不同页面，查一次总进度要反复切页凑数',
+        ai: '问一句，AI 把已拉吨数、在途车和交期一次答全',
+        action: { text: '问问这单进度', target: 'AI 对话', carry: '' },
+      },
     ],
-    abilities: ['查单据与进度', '查历史成交价', '问规则与操作'],
-    example: '查华盛这批货拉了多少吨、几家报了价',
+    abilities: ['查单据与进度', '发图找运单', '问规则与操作'],
+    example: '龙麟建材这批熟料拉了多少吨、路上还有几车',
     detail: homeSceneDetails.qa,
   },
 ]
