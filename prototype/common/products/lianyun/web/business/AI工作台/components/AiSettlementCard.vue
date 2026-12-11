@@ -32,7 +32,7 @@ const icons = {
       <section class="bill-panel" aria-label="客户线下对账单">
         <header class="panel-bar">
           <h4><span class="excel" aria-hidden="true">X</span>{{ bill.title }}</h4>
-          <span class="offline-tag">线下账单（示例）</span>
+          <span class="offline-tag">线下账单</span>
         </header>
         <div class="bill-sheet" role="button" tabindex="0" aria-label="放大查看原始对账单" @click="previewImage = invoice.sourceImage" @keydown.enter.prevent="previewImage = invoice.sourceImage">
           <p class="sheet-title">{{ bill.title }}</p>

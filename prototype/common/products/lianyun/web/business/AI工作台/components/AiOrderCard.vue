@@ -12,7 +12,6 @@ const materialZoom = ref(false)
 const tabs = [
   { id: 'wechat', name: '微信建单', icon: '聊' },
   { id: 'photo', name: '照片建单', icon: '图' },
-  { id: 'sheet', name: '表格建单', icon: '表' },
 ]
 // 按原话分行排版，文字内容不增删
 const message = [

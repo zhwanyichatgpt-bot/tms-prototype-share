@@ -48,7 +48,6 @@ const icons = {
       <section class="subject-panel" :aria-label="mode.subject.title">
         <header class="subject-head">
           <h4><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.truck" /></svg>{{ mode.subject.title }}<span class="status">{{ mode.subject.status }}</span></h4>
-          <span class="demo-tag">演示案例</span>
         </header>
         <ul class="subject-lines">
           <li v-for="line in mode.subject.lines" :key="line.text"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons[line.icon]" /></svg>{{ line.text }}<template v-if="line.extra"><i aria-hidden="true">|</i>{{ line.extra }}</template></li>
@@ -132,7 +131,6 @@ const icons = {
 .subject-head h4 { display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;white-space:nowrap; }
 .subject-head h4 svg { width:22px;height:22px;color:#3a65ff; }
 .status { padding:1px 8px;border-radius:999px;background:#e8f7ee;color:#16a34a;font-size:12px;font-weight:600; }
-.demo-tag { padding:2px 10px;border-radius:999px;background:#f2f4f8;color:#7a8aa4;font-size:12px;white-space:nowrap; }
 .subject-lines { display:flex;flex-direction:column;gap:8px; }
 .subject-lines li { display:flex;align-items:center;gap:8px;color:#3d4558;font-size:14px;line-height:1.5;min-width:0; }
 .subject-lines svg { flex:none;width:18px;height:18px;color:#8a93a6; }
