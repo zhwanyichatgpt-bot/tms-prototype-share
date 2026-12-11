@@ -1,5 +1,23 @@
 export const pageCatalog = Object.freeze([
   {
+    key: 'flowConsole', productId: 'lianyun', operationAppId: null, platform: 'web', scope: 'common', projectId: null,
+    requirement: 'TMS 联运业务 Web · 流程配置台；研发版本 TMS-COMMON-202611-01；纳入至小简 AI 工作台与业务协同 V1.0；进行中',
+    remark: '依据 .archify 工作稿 flow-console-20261126-111131/flow-console.html 迁入公共业务框架：公路运输流程汇总（一专一线＋调度）→ 查看流程进入画布；画布保留节点库、拖动/连线、自动排列、重置与配置联动影响；节点抽屉保留承接方式开关、结算对象勾选、计划类型与字段设计器及新增计划页预览。页面自身状态按模板保留，数据为本地 Mock。',
+    sourcePaths: [
+      'prototype/common/products/lianyun/web/business/流程配置台/',
+      'prototype/common/shared/web/tms-web-shell/',
+      'public/transport-settlement-assets/logo.png',
+      'public/transport-settlement-assets/avatar.png',
+      'public/transport-settlement-assets/weather.png',
+      'public/transport-settlement-assets/tool-stat.png',
+      'public/transport-settlement-assets/tool-alarm.png',
+      'public/transport-settlement-assets/tool-setting.png',
+      'public/transport-settlement-assets/rail-app.png',
+      'public/transport-settlement-assets/rail-store.png',
+    ],
+    evidencePaths: ['.archify/flow-console-20261126-111131/flow-console.html'],
+  },
+  {
     key: 'bulkDispatch', productId: 'lianyun', operationAppId: null, platform: 'web', scope: 'common', projectId: null,
     requirement: '散杂货调度中心；研发版本 pending；当前交付 pending；进行中',
     remark: '依据用户选中的九个 Pixso 画板还原调度中心、规划路线、调度方式、分享任务码、船舶指派、收起地图、调度记录和两种详情状态。交互使用本地 Mock。分配运输部门和委派承运商尚缺后续画板。',

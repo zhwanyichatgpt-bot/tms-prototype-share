@@ -45,13 +45,17 @@
     {
       "pageKey": "multimodalCreate",
       "order": 10
+    },
+    {
+      "pageKey": "flowConsole",
+      "order": 11
     }
   ],
   "status": "in_progress",
-  "revision": "R22",
+  "revision": "R23",
   "publishedAt": "2026-11-11T11:51:05.906Z",
   "lastPublishedAt": "2026-11-11T11:51:05.906Z",
   "completedAt": null,
   "createdAt": "2026-11-11T11:51:05.885Z",
-  "updatedAt": "2026-12-08T06:55:18.156Z"
+  "updatedAt": "2026-12-11T08:09:46.725Z"
 }

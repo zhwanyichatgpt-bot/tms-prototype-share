@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>流程配置台 · 汇总表 → 查看流程（画布）</title>
+<style>
+  :root{--bg:#eef1f6;--card:#fff;--ink:#1d2129;--sub:#5b6470;--line:#e3e6ec;--brand:#3a65ff;--brand-soft:#eef2ff;--emerald:#12a679;--emerald-soft:#e7f8f1;--rose:#e5484d;--rose-soft:#fdecec;--amber:#b7791f;--amber-soft:#fdf4e3;--violet:#7a5af8;--violet-soft:#f0ecfe}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif}
+  .top{background:#0f172a;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:11px}
+  .top .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#4f7cff,#7a5af8);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .top h1{font-size:16px;margin:0;font-weight:600}.top .tag{font-size:12px;background:rgba(255,255,255,.14);border-radius:999px;padding:2px 10px}.top .sp{flex:1}.top .who{font-size:12px;color:#c7cedb}
+
+  /* ---- 列表视图 ---- */
+  .wrap{max-width:1380px;margin:0 auto;padding:22px 20px 50px}
+  h1.l{font-size:21px;margin:0 0 4px}
+  .lsub{color:var(--sub);font-size:13.5px}
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0 6px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+  .stat .n{font-size:25px;font-weight:800;color:var(--brand)}.stat .l{font-size:12.5px;color:var(--sub);margin-top:3px}
+  .note{background:linear-gradient(180deg,#f2f5ff,#fff);border:1px solid #dfe6ff;border-left:4px solid var(--brand);border-radius:10px;padding:12px 15px;margin:14px 0;font-size:13px}
+  .note b{color:var(--brand)} .note .warn{color:#a5343a;font-weight:700}
+  .tbox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  table{border-collapse:collapse;width:100%;min-width:1180px;font-size:12.7px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  thead th{background:#f2f4f8;color:#39404c;font-weight:600;white-space:nowrap;position:sticky;top:0}
+  tbody tr:hover{background:#f4f7ff}
+  .grp td{background:#eef2ff;font-weight:700;color:#2b3bd8;padding:7px 11px}
+  .no{font-weight:700;color:#2b303a;white-space:nowrap}
+  .tag{display:inline-block;font-size:11px;border-radius:5px;padding:1px 7px;margin:1px 3px 1px 0;white-space:nowrap}
+  .t-have{color:#2b4bd8;background:var(--brand-soft)}.t-self{color:#b7791f;background:var(--amber-soft)}
+  .t-turn{color:#5b3fd1;background:var(--violet-soft)}.t-int{color:#0c6b50;background:var(--emerald-soft)}.t-drv{color:#2b4bd8;background:var(--brand-soft)}
+  .y-ar{color:#2b4bd8;background:var(--brand-soft);border:1px solid #cfe0ff}.y-ap{color:#0c6b50;background:var(--emerald-soft);border:1px solid #cdeee1}
+  .no2{color:#a5343a;background:var(--rose-soft);border:1px solid #f4d3d4}.off2{color:#8a94a3;background:#f0f2f6;border:1px solid #e3e6ec}
+  .path{color:#39404c;font-size:12.2px;line-height:1.5}.path .muted{color:#98a0ad}
+  .cnt{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.cnt b{color:#2b303a}
+  .go{border:1px solid #cfdcff;background:var(--brand-soft);color:#2b4bd8;border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .go:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .foot{margin-top:20px;color:#9aa1ab;font-size:12px}
+
+  /* ---- 画布视图 ---- */
+  .cwrap{display:none;max-width:2400px;margin:0 auto;padding:12px 16px 20px}
+  .cbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+  .cbar .back{border:1px solid #d7dce7;background:#f7f9ff;color:#2b3a66;border-radius:8px;padding:7px 12px;font-size:12.5px;cursor:pointer}
+  .cbar .back:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .cbar .cur{font-weight:700;font-size:14px;color:#2b303a}
+  .cbar .btn{border:1px solid #d7dce7;background:#f7f9ff;color:#2b3a66;border-radius:8px;padding:6px 11px;font-size:12.5px;cursor:pointer}
+  .cbar .btn:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .cbar .tip{margin-left:auto;font-size:12px;color:#8a94a3}
+  .board{position:relative;overflow:auto;border:1px solid #dfe6f2;border-radius:12px;background:radial-gradient(#dbe3f1 1px,transparent 1px) 0 0/18px 18px;max-height:70vh;background-color:#fff}
+  .board-inner{position:relative}
+  svg.wires{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none}
+  svg.wires path{fill:none;stroke:#8fa6d4;stroke-width:2}
+  .node2{position:absolute;width:190px;height:76px;background:#fff;border:1.5px solid #d7dfee;border-radius:11px;box-shadow:0 2px 6px rgba(20,40,80,.07);cursor:grab;user-select:none;padding:9px 11px;z-index:2}
+  .node2:hover{border-color:#b9c8f0}.node2.sel{border-color:var(--brand);box-shadow:0 0 0 2px rgba(58,101,255,.16)}
+  .node2.dragging{opacity:.85;cursor:grabbing;box-shadow:0 8px 20px rgba(20,40,80,.18)}
+  .node2.branch{background:var(--violet-soft);border-color:#d9cbf7}
+  .node2.task{background:#f5f8ff;border-color:#cfdcff}
+  .node2.settle{background:#f2fbf7;border-color:#cdeee1}
+  .node2.none{background:#f7f8fa;border-style:dashed;border-color:#dfe3ea}
+  .node2 .r1{display:flex;align-items:center;gap:6px}
+  .node2 .ic{width:18px;height:18px;border-radius:6px;background:rgba(58,101,255,.12);color:#2b4bd8;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .node2 .nm{font-size:12.5px;font-weight:700;color:#1d2129;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node2 .app{font-size:11px;color:#6b7686;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node2 .fc{font-size:10px;color:#98a0ad;margin-top:3px}
+  .node2 .del{position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;border:1px solid #e6c6c8;background:#fff;color:#c25b60;font-size:11px;line-height:1;cursor:pointer;display:none;z-index:3}
+  .node2:hover .del{display:block}
+  .port{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #8fa6d4;top:50%;transform:translateY(-50%);z-index:3;cursor:crosshair}
+  .port.in{left:-7px}.port.out{right:-7px;background:var(--brand);border-color:var(--brand)}
+  .impactpanel{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:12px;overflow:hidden}
+  .impactpanel .ph{padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px}
+  .impactpanel .pb{padding:12px 14px}
+  .impact-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+  .impact-card{border:1px solid #eef1f6;border-radius:9px;padding:10px 12px;background:#fbfcff}
+  .impact-card h5{margin:0 0 6px;font-size:12.5px;color:#39404c}.impact-card ul{margin:0;padding-left:16px;font-size:12.3px;color:#5b6470}.impact-card li{margin-bottom:3px}
+  .impact-card.off{background:var(--rose-soft);border-color:#f4d3d4}.impact-card.off h5{color:#a5343a}.impact-card.on{background:var(--emerald-soft);border-color:#cdeee1}.impact-card.on h5{color:#0c6b50}
+  .tagline{font-size:12px;color:#8a94a3;margin-bottom:10px}
+
+  /* drawer */
+  .mask{position:fixed;inset:0;background:rgba(15,23,42,.18);z-index:49;opacity:0;pointer-events:none;transition:.2s}.mask.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100vh;width:420px;max-width:92vw;background:#fff;z-index:50;box-shadow:-10px 0 34px rgba(15,25,50,.18);transform:translateX(105%);transition:transform .24s ease;display:flex;flex-direction:column}.drawer.open{transform:translateX(0)}
+  .drawer-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .drawer-h .t{font-weight:700;font-size:14.5px}.drawer-h .s{font-size:11.5px;color:#98a0ad;margin-top:2px}
+  .drawer-h .closeb{border:none;background:#f0f2f6;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:#5b6470}
+  .drawer-b{padding:14px 16px;overflow:auto;flex:1}.drawer-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
+  .drawer-f .primary{background:var(--brand);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer}
+  .fieldrow{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.fieldrow label{font-size:12px;color:#8a94a3}
+  input[type=text],select{width:100%;border:1px solid #dbe2ee;border-radius:7px;padding:7px 9px;font-size:13px;font-family:inherit;background:#fff;outline:none}
+  input[type=text]:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 2px rgba(58,101,255,.12)}
+  .sec{margin-bottom:16px}.sec h4{margin:0 0 8px;font-size:12.5px;color:#39404c}
+  .flist{border:1px solid #e6ebf3;border-radius:9px;overflow:hidden}
+  .fitem{display:flex;align-items:center;gap:6px;padding:7px 9px;border-bottom:1px solid #eef1f6;font-size:12.5px}.fitem:last-child{border-bottom:none}
+  .fitem .fname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fitem .alias{width:74px;border:1px solid #e3e9f3;border-radius:5px;padding:3px 6px;font-size:11.5px}
+  .fitem .cbtn{border:none;background:none;color:#c25b60;cursor:pointer;font-size:12px}
+  .fitem .onlbl,.fitem .reqlbl{display:flex;align-items:center;gap:2px;font-size:11px;color:#6b7686;cursor:pointer}
+  .addf{border:1px dashed #cbd6ea;background:#fbfcff;color:#2b4bd8;border-radius:8px;padding:7px;font-size:12.5px;cursor:pointer;width:100%;margin-top:7px}
+  .drawer.wide{width:772px}
+  .pc-types .pct{border:1px solid #e6eaf1;border-radius:8px;padding:7px 9px;margin-bottom:6px;display:flex;gap:7px;align-items:flex-start;cursor:pointer}
+  .pc-types .pct.on{border-color:#cfdcff;background:#f4f7ff}
+  .pc-types .pct .tn{font-size:12.5px;font-weight:600;color:#2b303a}.pc-types .pct .td{font-size:11px;color:#98a0ad}
+  .pc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .pc-tab{border:1px solid #e1e6ef;background:#fbfcfe;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .pc-tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+  .pc-pool{display:flex;flex-wrap:wrap;gap:6px}
+  .pc-chip{border:1px dashed #cbd6ea;background:#fbfcff;color:#2b4bd8;border-radius:6px;padding:3px 8px;font-size:11.5px;cursor:pointer}
+  .pc-chip:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .pc-fitem{display:flex;align-items:center;gap:5px;padding:7px 8px;border-bottom:1px solid #eef1f6;font-size:12px}
+  .pc-fitem:last-child{border-bottom:none}
+  .pc-fitem .fname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#2b303a}
+  .pc-fitem .alias{width:78px;border:1px solid #e3e9f3;border-radius:5px;padding:3px 5px;font-size:11px}
+  .pc-fitem select{width:84px;border:1px solid #e3e9f3;border-radius:5px;padding:3px 4px;font-size:11px;background:#fff}
+  .pc-fitem .cbtn{border:1px solid #e6ebf3;background:#fff;color:#7a8494;border-radius:5px;width:20px;height:20px;cursor:pointer;font-size:10px}
+  .pc-fitem .cbtn.del:hover{color:var(--rose);border-color:#f2c4c6}
+  .pc-fitem .onlbl,.pc-fitem .reqlbl{display:flex;align-items:center;gap:2px;font-size:10.5px;color:#6b7686;cursor:pointer;white-space:nowrap}
+  .pf{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.pf>label{font-size:12px;color:#5b6470}.pf .req{color:var(--rose)}
+  .pf input,.pf select,.pf textarea{border:1px solid #dbe2ee;border-radius:6px;padding:5px 7px;font-size:12px;font-family:inherit;width:100%}
+  .pf .money{display:flex;align-items:center;border:1px solid #dbe2ee;border-radius:6px;padding:0 7px}.pf .money span{color:#98a0ad;font-size:12px}.pf .money input{border:none}
+  .pf .tbl{border:1px solid #e6ebf3;border-radius:6px;overflow:hidden}.pf .tbl table{width:100%;border-collapse:collapse;font-size:11px}.pf .tbl th,.pf .tbl td{border-bottom:1px solid #eef1f6;padding:3px 5px;color:#8a94a3;text-align:left}
+  .pc-empty{color:#a3aab6;font-size:12px;text-align:center;padding:12px}
+  .pv{position:fixed;inset:0;z-index:70;display:none}.pv.open{display:block}
+  .pv-mask{position:absolute;inset:0;background:rgba(15,23,42,.45)}
+  .pv-box{position:absolute;top:3vh;left:50%;transform:translateX(-50%);width:min(1040px,95vw);max-height:94vh;overflow:auto;background:#eef1f6;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .pv-head{position:sticky;top:0;background:#fff;border-bottom:1px solid #e3e6ec;padding:13px 20px;display:flex;align-items:center;gap:10px;z-index:2}
+  .pv-head h3{margin:0;font-size:16px}.pv-head .ty{font-size:12px;background:#eef2ff;color:#2b4bd8;border-radius:5px;padding:2px 8px}
+  .pv-head .x{margin-left:auto;border:none;background:#f0f2f6;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px;color:#5b6470}
+  .pv-body{padding:16px 20px 20px}
+  .pv-sec{background:#fff;border:1px solid #e3e6ec;border-radius:10px;padding:14px 16px;margin-bottom:14px}.pv-sec h4{margin:0 0 12px;font-size:14px;color:#2b303a}
+  .pv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}
+  .pv-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin-top:8px}
+  .fld{display:flex;flex-direction:column;gap:4px}.fld label{font-size:12px;color:#5b6470}.fld label .rq{color:#e5484d}
+  .fld input,.fld select{border:1px solid #dbe2ee;border-radius:7px;padding:7px 9px;font-size:12.5px;font-family:inherit;background:#fff;width:100%}
+  .stop{display:grid;grid-template-columns:32px 1fr;gap:14px;margin-bottom:16px}
+  .stop .mk{width:32px;height:32px;border-radius:8px;background:#3a65ff;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;font-weight:600}
+  .stop.unload .mk{background:#12a679}
+  .scard{min-width:0}
+  .sgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:8px 14px;margin-bottom:8px}
+  .srow2{display:flex;align-items:center;gap:18px;margin-bottom:8px;font-size:12px;color:#5b6470}
+  .srow2 .chk{display:inline-flex;align-items:center;gap:4px}
+  .srow2 .fence{display:inline-flex;align-items:center;gap:6px}
+  .srow2 .fence select{width:170px;border:1px solid #dbe2ee;border-radius:6px;padding:4px 7px;font-size:12px;background:#fff}
+  .cargo-wrap{border:1px solid #e7e7e7;border-radius:6px;overflow-x:auto}
+  .cargotbl{border-collapse:collapse;width:100%;min-width:1180px;font-size:12px}
+  .cargotbl th,.cargotbl td{border:1px solid #e7e7e7;padding:5px 8px;text-align:left;color:#333;white-space:nowrap}
+  .cargotbl th{background:#f2f2f2;font-weight:700}
+  .addcargo{color:#3a65ff;font-size:12px;padding:6px 0;cursor:pointer}
+  .lnk{color:#3a65ff;cursor:pointer}
+  .pref{display:flex;align-items:center;gap:12px;font-size:12.5px;color:#5b6470;margin-bottom:12px;flex-wrap:wrap}
+  .rd{display:inline-flex;align-items:center;gap:3px;cursor:pointer}
+  .hint{color:#98a0ad;font-size:11.5px}
+  .fee-h{display:flex;align-items:center;gap:10px;margin:10px 0 8px;font-size:13px;color:#2b303a}
+  .fee-type{display:flex;align-items:center;gap:12px;font-size:12.5px;color:#5b6470;margin:2px 0 6px}
+  .sw{width:34px;height:18px;border-radius:999px;background:#cfd5e0;position:relative;display:inline-block;flex:0 0 auto}
+  .sw.on{background:#3a65ff}
+  .sw::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.15s}
+  .sw.on::after{left:18px}
+  .fee-line{display:flex;justify-content:space-between;font-size:12.5px;color:#5b6470;padding:8px 0 0;border-top:1px dashed #eef1f6;margin-top:8px}
+  .pv-foot{position:sticky;bottom:0;background:#fff;border-top:1px solid #e3e6ec;padding:12px 20px;display:flex;justify-content:flex-end;gap:10px}
+  .pv-foot button{border:1px solid #d7dce7;background:#f7f9ff;color:#2b3a66;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer}.pv-foot button.primary{background:#3a65ff;color:#fff;border-color:#3a65ff}
+  .cmain{display:grid;grid-template-columns:214px minmax(0,1fr);gap:12px;align-items:start}
+  .cpalette .pb{max-height:70vh;overflow:auto}
+  .cright{min-width:0}
+  .nlib .ng{margin-bottom:10px}.nlib .ngt{font-size:11.5px;color:#8a94a3;font-weight:600;margin:0 0 5px}
+  .nitem{border:1px solid #e6eaf1;background:#fbfcfe;border-radius:8px;padding:6px 9px;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .nitem:hover{border-color:#c7d5ff;background:#f4f7ff}
+  .nitem .nn{font-size:12.5px;font-weight:600;color:#2b303a}.nitem .na{font-size:11px;color:#98a0ad}.nitem .plus{color:#3a65ff;font-weight:700}
+  .chipline{display:flex;flex-wrap:wrap;gap:6px}
+  .schip{font-size:11.5px;border-radius:6px;padding:3px 9px;border:1px solid #e3e7f0;background:#fbfcfe;color:#333}
+  @media(max-width:900px){.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+  <div class="top"><div class="logo">配</div><h1>流程配置台 · 汇总表 → 查看流程（画布）</h1><span class="tag">点"查看流程"进画布</span><div class="sp"></div><div class="who">示例物流企业</div></div>
+
+  <!-- 列表视图 -->
+  <div id="viewList" class="wrap">
+    <h1 class="l">公路运输流程汇总</h1>
+    <div class="lsub">选择业务场景，进入画布查看单据如何流转，或点节点调整配置。</div>
+    <div class="tbox">
+      <table>
+        <thead><tr><th>业务场景</th><th>调度承接方式</th><th>单据流转</th><th>操作</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="foot">· 口径：公路；未含水路/多式联运/集装箱。Mock/工作稿。</div>
+  </div>
+
+  <!-- 画布视图 -->
+  <div id="viewCanvas" class="cwrap">
+    <div class="cbar">
+      <button class="back" id="backBtn">← 返回汇总</button>
+      <span class="cur" id="curTitle">—</span>
+      <button class="btn" id="resetBtn">↺ 重置当前模板</button>
+      <button class="btn" id="tidyBtn">自动排列</button>
+      <button class="btn" id="simBtn">试：去掉运输结算看影响</button>
+      <span class="tip" id="tip"></span>
+    </div>
+    <div class="cmain">
+      <div class="panel cpalette">
+        <div class="ph">节点库 <span class="hint">点一下加到画布</span></div>
+        <div class="pb"><div class="nlib" id="palette"></div></div>
+      </div>
+      <div class="cright">
+        <div class="board" id="board">
+          <div class="board-inner" id="inner">
+            <svg class="wires" id="wires"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fa6d4"></path></marker></defs></svg>
+          </div>
+        </div>
+        <div class="impactpanel"><div class="ph">配置联动影响 · 当前这张流程会隐藏/缺失什么</div><div class="pb"><div id="impact"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mask" id="mask"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-h"><div><div class="t" id="dTitle">节点设置</div><div class="s" id="dSub">绑定应用 + 配置表单字段</div></div><button class="closeb" id="dClose">✕</button></div>
+    <div class="drawer-b" id="dBody"></div>
+    <div class="drawer-f"><button class="primary" id="dDone">完成</button></div>
+  </div>
+
+  <div class="pv" id="planPreview">
+    <div class="pv-mask" id="pvMask"></div>
+    <div class="pv-box">
+      <div class="pv-head"><h3 id="pvTitle">新增计划</h3><span class="ty" id="pvType"></span><button class="x" id="pvClose">✕</button></div>
+      <div class="pv-body" id="pvBody"></div>
+      <div class="pv-foot"><button id="pvCancel">取消</button><button id="pvDraft">存草稿</button><button class="primary" id="pvSubmit">提交</button></div>
+    </div>
+  </div>
+
+<script>
+const APPS=['托运单管理','公路运输计划','散杂货调度（公路）','运输任务','运单中心','结算审核','运输结算','报关','清关','报检','仓储','扫码接单'];
+const APP_DEFS={
+ '托运单管理':[['托运企业',true],['货主联系人',false],['报价/运价',false],['装卸地址',true],['货品',true]],
+ '公路运输计划':[['托运企业',true],['运输类型',true],['装卸时间',true],['计费信息',false],['是否拼车',false]],
+ '散杂货调度（公路）':[['调度方式',true],['配载',true],['承运时间',true],['计费规则',true],['承接方类型',true]],
+ '运输任务':[['任务号',true],['计划关联',true],['承运方',true],['车辆',true],['司机',true],['车牌',true]],
+ '运单中心':[['运单号',true],['费用',false],['结算进度',false]],
+ '结算审核':[['单据复核',true],['费用复核',true]],
+ '运输结算':[['结算对象（托运方/承运商/司机）',true],['结算周期',false],['开票',false],['核算金额',false]],
+};
+const COMBOS=[
+ {key:'turn',turn:true,label:'委外承运商'},
+ {key:'internal',internal:true,label:'内部调度'},
+ {key:'driver',driver:true,label:'指派司机'},
+ {key:'ti',turn:true,internal:true,label:'委外承运商 + 内部调度'},
+ {key:'td',turn:true,driver:true,label:'委外承运商 + 指派司机'},
+ {key:'id',internal:true,driver:true,label:'内部调度 + 指派司机'},
+ {key:'all',turn:true,internal:true,driver:true,label:'委外承运商 + 内部调度 + 指派司机'},
+];
+const TEMPLATES=[]; let n=0;
+COMBOS.forEach(cb=>{ [true,false].forEach(have=>{ n++; const id='T'+String(n).padStart(2,'0'); const none=!have&&!cb.turn&&!cb.driver;
+  TEMPLATES.push({id,hasConsign:have,turn:!!cb.turn,internal:!!cb.internal,driver:!!cb.driver,ar:have,carrier:!!cb.turn,apd:!!cb.driver,none,label:cb.label,comboKey:cb.key}); }); });
+
+const W=190,H=76;
+const POS={consign:[30,40],plan:[230,40],dispatch:[430,40],turn:[430,180],internal:[640,180],driver:[850,180],task:[640,320],load:[850,320],unload:[850,460],waybill:[850,600],review:[1050,600],settle:[1250,600]};
+const TYPE_BY_ID={consign:'form',plan:'form',dispatch:'app',turn:'branch',internal:'branch',driver:'branch',task:'app',load:'action',load2:'action',unload:'action',unload2:'action',putin:'action',takeout:'action',waybill:'app',review:'app',settle:'app'};
+let nodes=[],edges=[],selectedId=null,curIndex=0;
+const canvasDrafts = new Map();
+const el=id=>document.getElementById(id);
+const byId=id=>nodes.find(n=>n.id===id);
+const fieldsFor=app=>(APP_DEFS[app]||[]).map(([name,req])=>({name,req,on:true,alias:''}));
+
+let addSeq=1;
+const NODE_LIB=[
+ {group:'表单型', items:[{name:'创建计划',app:'公路运输计划',type:'form'},{name:'托运单创建',app:'托运单管理',type:'form'},{name:'结算单',app:'运输结算',type:'form'}]},
+ {group:'应用型（可扩展）', items:[{name:'调度中心',app:'散杂货调度（公路）',type:'app'},{name:'扫码接单',app:'扫码接单',type:'app'},{name:'运输任务',app:'运输任务',type:'app'},{name:'运单中心',app:'运单中心',type:'app'},{name:'运输结算',app:'运输结算',type:'app'},{name:'运输复核',app:'结算审核',type:'app'},{name:'报关',app:'报关',type:'app'},{name:'清关',app:'清关',type:'app'},{name:'报检',app:'报检',type:'app'},{name:'仓储',app:'仓储',type:'app'}]},
+ {group:'操作型', items:[{name:'装货',app:'运输任务',type:'action'},{name:'卸货',app:'运输任务',type:'action'}]},
+ {group:'承接方式', items:[{name:'委外承运商',app:'运输任务',type:'branch'},{name:'内部调度',app:'运输任务',type:'branch'},{name:'指派司机',app:'运输任务',type:'branch'}]},
+];
+function renderPalette(){let h='';NODE_LIB.forEach(g=>{h+=`<div class="ng"><div class="ngt">${g.group}</div>`+g.items.map((it,i)=>`<div class="nitem" data-g="${g.group}" data-i="${i}"><div><div class="nn">${it.name}</div><div class="na">${it.app}</div></div><span class="plus">＋</span></div>`).join('')+`</div>`;});el('palette').innerHTML=h;el('palette').querySelectorAll('.nitem').forEach(d=>d.addEventListener('click',()=>{const g=NODE_LIB.find(x=>x.group===d.dataset.g);addLibNode(g.items[+d.dataset.i]);}));}
+function addLibNode(item){const cnt=nodes.length;const kind=item.type==='branch'?'branch':(item.type==='app'?'task':(item.type==='action'?'exec':'biz'));const n={id:'n'+(addSeq++),name:item.name,app:item.app,kind,branch:item.type==='branch',type:item.type,x:60+(cnt%5)*220,y:720,fields:item.app?fieldsFor(item.app):[]};nodes.push(n);selectedId=n.id;renderBoard();renderImpact();openDrawer(n.id);}
+function appFeats(app){if(app.includes('调度'))return['公路模式','水路模式','调度指派','调度记录'];if(app.includes('运输任务'))return['任务列表','任务指派','暂停/详情'];if(app.includes('运单'))return['运单列表','运单补录','结算进度'];if(app.includes('结算'))return['应收结算','应付结算','对账','开票'];if(app.includes('审核'))return['单据复核','费用复核'];if(app.includes('报关'))return['报关单','报关进度','随附单证'];if(app.includes('清关'))return['清关单','查验','放行'];if(app.includes('报检'))return['报检单','检验结果'];if(app.includes('仓储'))return['入库','出库','库存'];if(app.includes('托运'))return['托运订单','托运单列表','报价审核'];return['基础功能'];}
+function appOps(app){return app.includes('调度')?['指派','改派','作废','导出']:app.includes('运输任务')?['指派','暂停','详情']:app.includes('结算')?['生成结算单','审核','打款']:app.includes('审核')?['通过','驳回']:app.includes('报关')?['提交报关','上传单证','查询状态']:app.includes('清关')?['提交清关','查验','放行']:['查看','导出'];}
+function appCols(app){return app.includes('调度')?['计划号','路线','承运方','状态']:app.includes('运输任务')?['任务号','计划','车辆','司机','状态']:app.includes('结算')?['结算单号','对象','金额','状态']:app.includes('审核')?['单据号','类型','状态']:['编号','状态'];}
+function appRules(app){return app.includes('调度')?['派单规则','司机计费规则','分段计费']:app.includes('结算')?['结算对象勾选（托运方/承运商/司机）','计费规则','开票规则']:(app.includes('报关')||app.includes('清关'))?['单证规则','时限','费用']:['状态流','通知'];}
+const APP_UI={
+  '运输结算':{modules:['与托运企业结算','与承运商结算','与司机结算'],ops:['生成结算单','审核','打款'],cols:null,rules:null},
+};
+const dispatchModes=[
+  {key:'turn',label:'委外承运商',next:'生成运输任务，再装货'},
+  {key:'internal',label:'内部调度',next:'生成运输任务，再装货'},
+  {key:'driver',label:'指派司机',next:'直接装货，跳过运输任务'}
+];
+function renderDispatchDrawer(n){
+  el('dTitle').textContent='应用配置 · 调度中心';
+  el('dSub').textContent='勾选本流程可用的承接方式，画布同步显示对应路径。';
+  el('dBody').innerHTML='<div class="sec"><h4>承接方式</h4>'+dispatchModes.map(mode=>
+    '<p><label><input type="checkbox" data-mode="'+mode.key+'" '+(byId(mode.key)?'checked':'')+'> '+mode.label+'</label> · '+mode.next+'</p>'
+  ).join('')+'</div>';
+  el('dBody').querySelectorAll('[data-mode]').forEach(input=>input.onchange=()=>{
+    const key=input.dataset.mode;
+    if(!input.checked && dispatchModes.filter(mode=>byId(mode.key)).length===1){
+      input.checked=true;el('dSub').textContent='请至少保留一种承接方式。';return;
+    }
+    function remove(id){nodes=nodes.filter(node=>node.id!==id);edges=edges.filter(edge=>edge.from!==id && edge.to!==id);}
+    function add(id,name,branch){
+      const [x,y]=POS[id];nodes.push({id,name,app:'运输任务',kind:branch?'branch':'task',branch,type:branch?'branch':'app',x,y,fields:fieldsFor('运输任务')});
+    }
+    if(input.checked){
+      add(key,dispatchModes.find(mode=>mode.key===key).label,true);
+      if(key!=='driver' && !byId('task')){add('task','运输任务',false);edges.push({from:'task',to:'load'});}
+      edges.push({from:n.id,to:key},{from:key,to:key==='driver'?'load':'task'});
+    }else{
+      remove(key);
+      if(!byId('turn') && !byId('internal'))remove('task');
+    }
+    updateNodeSummaries();renderBoard();renderImpact();renderDispatchDrawer(n);
+  });
+}
+function selectedSettlement(){
+  const settle=byId('settle');
+  if(!settle)return [];
+  return [['consign','托运企业'],['turn','承运商'],['driver','司机']].filter(([key])=>
+    byId(key) && settle.objects?.[key]!==false).map(([,label])=>label);
+}
+function renderAppDrawer(n){
+  if(n.id==='dispatch'){renderDispatchDrawer(n);return;}
+  if(n.app==='运输结算'){renderSettleAppDrawer(n);return;}
+  if(n.app==='扫码接单'){renderScanDrawer(n);return;}
+  const ui=APP_UI[n.app]||{modules:appFeats(n.app||n.name),ops:appOps(n.app),cols:appCols(n.app),rules:appRules(n.app)};
+  el('dTitle').textContent='应用配置 · '+n.name;el('dSub').textContent='应用型：配功能/操作/规则/权限（不是表单字段）';
+  let html=`<div class="sec"><div class="fieldrow"><label>节点名称</label><input type="text" id="nmInput" value="${n.name}"></div></div>`;
+  html+=`<div class="sec"><h4>功能模块（开关）</h4><div class="flist">${ui.modules.map(f=>`<div class="fitem"><label class="onlbl"><input type="checkbox" checked> ${f}</label></div>`).join('')}</div></div>`;
+  if(ui.ops&&ui.ops.length) html+=`<div class="sec"><h4>操作项（按钮）</h4><div class="chipline">${ui.ops.map(o=>`<span class="schip">${o}</span>`).join('')}</div></div>`;
+  html+=`<div class="sec"><h4>数据 / 角色权限</h4><div class="chipline"><span class="schip">按角色可见</span><span class="schip">数据权限</span></div></div>`;
+  el('dBody').innerHTML=html;
+  el('nmInput').addEventListener('input',e=>{n.name=e.target.value;el('dTitle').textContent='应用配置 · '+n.name;const c=el('inner').querySelector(`.node2[data-id="${n.id}"]`);if(c)c.querySelector('[data-nm]').textContent=n.name;});
+}
+function renderScanDrawer(n){
+  el('dTitle').textContent='应用配置 · 扫码接单';
+  el('dSub').textContent='应用型：二维码接单功能 + 二维码外观 / 展示字段';
+  const fields=['计划号','货品','装货地','卸货地','数量/重量','联系人','联系电话','运费单价'];
+  let html=`<div class="sec"><div class="fieldrow"><label>节点名称</label><input type="text" id="nmInput" value="${n.name}"></div></div>`;
+  html+=`<div class="sec"><h4>功能模块（开关）</h4><div class="flist">${['生成计划二维码','司机扫码接单','接单需审核'].map(f=>`<div class="fitem"><label class="onlbl"><input type="checkbox" checked> ${f}</label></div>`).join('')}</div></div>`;
+  html+=`<div class="sec"><h4>二维码配置</h4><div class="fieldrow"><label>二维码 Logo</label><div style="border:1px dashed #cbd6ea;border-radius:8px;padding:10px;color:#8a94a3;font-size:12px">＋ 上传 Logo（占位）</div></div><div class="fieldrow"><label>展示字段（司机扫码页展示哪些信息）</label><div class="chipline">${fields.map((f,i)=>`<label class="schip" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px"><input type="checkbox" ${i<5?'checked':''}> ${f}</label>`).join('')}</div></div><div class="fieldrow"><label>接单有效期</label><input type="text" value="生成后 24 小时"></div></div>`;
+  html+=`<div class="sec"><h4>操作项（按钮）</h4><div class="chipline"><span class="schip">生成二维码</span><span class="schip">预览</span><span class="schip">下载</span></div></div>`;
+  html+=`<div class="sec"><h4>数据 / 角色权限</h4><div class="chipline"><span class="schip">按角色可见</span><span class="schip">数据权限</span></div></div>`;
+  el('dBody').innerHTML=html;
+  el('nmInput').addEventListener('input',e=>{n.name=e.target.value;el('dTitle').textContent='应用配置 · '+n.name;const c=el('inner').querySelector(`.node2[data-id="${n.id}"]`);if(c)c.querySelector('[data-nm]').textContent=n.name;});
+}
+function renderSettleAppDrawer(n){
+  const has=id=>nodes.some(x=>x.id===id);
+  const deps=[
+    {key:'consign',m:'与托运企业结算',ok:has('consign'),need:'托运单/托运方'},
+    {key:'turn',m:'与承运商结算',ok:has('turn'),need:'委外承运商'},
+    {key:'driver',m:'与司机结算',ok:nodes.some(x=>x.id==='driver'||x.name.includes('扫码')),need:'指派司机 / 扫码接单'},
+  ];
+  el('dTitle').textContent='应用配置 · 运输结算';
+  el('dSub').textContent='结算对象勾选（受上游承接 / 托运方依赖约束）';
+  let html=`<div class="sec"><div class="fieldrow"><label>节点名称</label><input type="text" id="nmInput" value="${n.name}"></div></div>`;
+  html+=`<div class="sec"><h4>结算对象（开关 · 受依赖约束）</h4><div class="flist">`+deps.map(d=>`<div class="fitem"><label class="onlbl" style="${d.ok?'':'opacity:.55'}"><input type="checkbox" data-object="${d.key}" ${d.ok && n.objects?.[d.key]!==false?'checked':''} ${d.ok?'':'disabled'}> ${d.m}</label>${d.ok?'':'<span style="margin-left:auto;font-size:11px;color:#e5484d">需先有：'+d.need+'</span>'}</div>`).join('')+`</div>${deps.every(d=>!d.ok)?'<div class="hint" style="margin-top:6px">当前流程没有可结算对象（无托运方 / 委外 / 指派）</div>':''}</div>`;
+  html+=`<div class="sec"><h4>操作项（按钮）</h4><div class="chipline"><span class="schip">生成结算单</span><span class="schip">审核</span><span class="schip">打款</span></div></div>`;
+  html+=`<div class="sec"><h4>数据 / 角色权限</h4><div class="chipline"><span class="schip">按角色可见</span><span class="schip">数据权限</span></div></div>`;
+  el('dBody').innerHTML=html;
+  el('dBody').querySelectorAll('[data-object]').forEach(input=>input.onchange=()=>{
+    n.objects ||= {};n.objects[input.dataset.object]=input.checked;
+    updateNodeSummaries();renderBoard();renderImpact();
+  });
+  el('nmInput').addEventListener('input',e=>{n.name=e.target.value;el('dTitle').textContent='应用配置 · '+n.name;const c=el('inner').querySelector(`.node2[data-id="${n.id}"]`);if(c)c.querySelector('[data-nm]').textContent=n.name;});
+}
+// 首个讨论场景复用原有委外、直派组合，旧链接仍可打开相应画布。
+const scenarioIndex = TEMPLATES.findIndex(t => t.hasConsign && t.turn && t.driver && !t.internal);
+function renderTable(){
+  el('tbody').innerHTML = '<tr><td><b>一专一线＋调度</b></td><td>委外承运商、直接指派司机</td><td class="path">委外先生成运输任务，直派直接进入装货。卸货后生成运单、复核并按对象结算。</td><td><button class="go">查看流程 →</button></td></tr>';
+  el('tbody').querySelector('.go').onclick = () => showCanvas(scenarioIndex);
+}
+
+function buildGraph(t){
+  const ns=[],es=[];
+  const add=(id,label,app,kind,xy)=>ns.push({id,label,app,kind,xy});
+  if(t.hasConsign)add('consign','托运单','托运单管理','biz');
+  add('plan','创建计划','公路运输计划','biz');
+  add('dispatch','调度中心','散杂货调度（公路）','biz');
+  if(t.turn)add('turn','委外承运商','运输任务','branch');
+  if(t.internal)add('internal','内部调度','运输任务','branch');
+  if(t.driver)add('driver','指派司机','运输任务','branch');
+  if(t.turn || t.internal)add('task','运输任务','运输任务','task');
+  add('load','装货','运输任务','exec',[850,320]);
+  add('unload','卸货','运输任务','exec',[850,460]);
+  add('waybill','运单中心','运单中心','exec');
+  add('review','复核','结算审核','exec');
+  add('settle','运输结算','运输结算','settle');
+  if(t.hasConsign)es.push(['consign','plan']);
+  es.push(['plan','dispatch']);
+  if(t.turn)es.push(['dispatch','turn']); if(t.internal)es.push(['dispatch','internal']); if(t.driver)es.push(['dispatch','driver']);
+  if(t.turn)es.push(['turn','task']); if(t.internal)es.push(['internal','task']); if(t.driver)es.push(['driver','load']);
+  if(t.turn || t.internal)es.push(['task','load']);
+  es.push(['load','unload'],['unload','waybill'],['waybill','review'],['review','settle']);
+  return {ns,es};
+}
+function updateNodeSummaries(){
+  const t=TEMPLATES[curIndex]; pcInit();
+  const pt=PC_TYPES.filter(x=>x.enabled).map(x=>x.name.startsWith('普通')?'一装一卸':(x.name.startsWith('多装')?'多装多卸':'集装箱')).join(' · ');
+  const objs=selectedSettlement().join(' · ');
+  const pn=nodes.find(n=>n.id==='plan'); if(pn)pn.summary='计划：'+pt;
+  const sn=nodes.find(n=>n.id==='settle'); if(sn)sn.summary='结算：'+(objs||'无对象');
+}
+function loadTemplate(i){
+  curIndex=TEMPLATES[i] ? i : scenarioIndex; const t=TEMPLATES[curIndex]; const {ns,es}=buildGraph(t);
+  nodes=ns.map(x=>{const p=x.xy||POS[x.id]||[30,40];return {id:x.id,name:x.label,app:x.app,kind:x.kind,branch:x.kind==='branch',type:TYPE_BY_ID[x.id]||'app',x:p[0],y:p[1],fields:x.app?fieldsFor(x.app):[]};});
+  edges=es.map(([f,to])=>({from:f,to}));
+  updateNodeSummaries();
+  el('inner').style.width='1500px';
+  el('inner').style.height='820px';
+  selectedId=null; closeDrawer(); renderBoard(); renderImpact();
+}
+function showCanvas(i){ loadTemplate(i);
+  const draft=canvasDrafts.get(curIndex);
+  if(draft){nodes=draft.nodes;edges=draft.edges;renderBoard();renderImpact();} el('viewList').style.display='none'; el('viewCanvas').style.display='block'; window.scrollTo(0,0); requestAnimationFrame(drawWires); }
+function showList(){ canvasDrafts.set(curIndex,{nodes,edges}); el('viewCanvas').style.display='none'; el('viewList').style.display='block'; window.scrollTo(0,0); }
+
+function renderBoard(){
+  const modes=dispatchModes.filter(mode=>byId(mode.key)).map(mode=>mode.label);
+  el('curTitle').textContent=[curIndex===scenarioIndex?'一专一线＋调度':TEMPLATES[curIndex].id,'公路',...modes].join(' · ');
+  const inner=el('inner'); inner.querySelectorAll('.node2').forEach(n=>n.remove());
+  nodes.forEach(n=>{
+    const div=document.createElement('div');
+    div.className='node2'+(selectedId===n.id?' sel':'')+(n.branch?' branch':'')+(n.kind?' '+n.kind:'');
+    div.style.left=n.x+'px';div.style.top=n.y+'px';div.dataset.id=n.id;
+    const shown=n.fields.filter(f=>f.on).length;
+    div.innerHTML=`<button class="del">✕</button><div class="r1"><span class="ic">${(n.name||'?').slice(0,1)}</span><span class="nm" data-nm>${n.name}</span></div><div class="app" data-app>${n.app||'—'}</div><div class="fc" data-fc>${n.summary?n.summary:(n.type==='app'?'应用':(n.app?('表单字段 '+shown+'/'+n.fields.length):'无表单'))}</div><span class="port in"></span><span class="port out" title="拖我连线"></span>`;
+    inner.appendChild(div); attachNode(div,n);
+  });
+  el('tip').textContent=`共 ${nodes.length} 个节点 · ${edges.length} 条连线`; drawWires();
+}
+function attachNode(div,n){
+  div.querySelector('.del').addEventListener('click',e=>{e.stopPropagation();if(n.id==='dispatch'&&nodes.some(x=>['turn','internal','driver'].includes(x.id))){if(!confirm('删除「调度中心」会导致 委外承运商 / 内部调度 / 指派司机 以及 承运商 / 司机结算 不可用，确认删除？'))return;}nodes=nodes.filter(x=>x.id!==n.id);edges=edges.filter(x=>x.from!==n.id&&x.to!==n.id);if(selectedId===n.id)selectedId=null;closeDrawer();renderBoard();renderImpact();});
+  div.addEventListener('pointerdown',e=>{ if(e.target.closest('.port')||e.target.closest('.del'))return;
+    const sx=e.clientX,sy=e.clientY,ox=n.x,oy=n.y;let moved=false;div.classList.add('dragging');
+    function mv(ev){const dx=ev.clientX-sx,dy=ev.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;n.x=Math.max(0,ox+dx);n.y=Math.max(0,oy+dy);div.style.left=n.x+'px';div.style.top=n.y+'px';drawWires();}
+    function up(){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);div.classList.remove('dragging');if(!moved)openDrawer(n.id);}
+    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);
+  });
+  div.querySelector('.port.out').addEventListener('pointerdown',e=>{e.stopPropagation();const svg=el('wires');const temp=document.createElementNS('http://www.w3.org/2000/svg','path');temp.setAttribute('marker-end','url(#ar)');svg.appendChild(temp);const a={x:n.x+W,y:n.y+H/2};
+    function mv(ev){const p=toContent(ev);temp.setAttribute('d',`M ${a.x} ${a.y} C ${a.x+30} ${a.y}, ${p.x-30} ${p.y}, ${p.x} ${p.y}`);}
+    function up(ev){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);temp.remove();const tgt=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.node2');if(tgt){const tid=tgt.dataset.id;if(tid&&tid!==n.id&&!edges.some(x=>x.from===n.id&&x.to===tid)){edges.push({from:n.id,to:tid});drawWires();el('tip').textContent=`共 ${nodes.length} 个节点 · ${edges.length} 条连线`;}}}
+    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);
+  });
+}
+function toContent(ev){const r=el('inner').getBoundingClientRect();return {x:ev.clientX-r.left,y:ev.clientY-r.top};}
+function _d(p,q){return Math.hypot(p.x-q.x,p.y-q.y);}
+function rounded(pts,r=9){pts=pts.filter((p,i)=>i===0||Math.abs(p.x-pts[i-1].x)>0.5||Math.abs(p.y-pts[i-1].y)>0.5);if(pts.length<2)return '';let d=`M ${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length-1;i++){const p0=pts[i-1],p1=pts[i],p2=pts[i+1];const d1=_d(p0,p1),d2=_d(p1,p2);if(d1<0.1||d2<0.1){d+=` L ${p1.x} ${p1.y}`;continue;}const rr=Math.min(r,d1/2,d2/2);const ix=p1.x+(p0.x-p1.x)/d1*rr,iy=p1.y+(p0.y-p1.y)/d1*rr,ox=p1.x+(p2.x-p1.x)/d2*rr,oy=p1.y+(p2.y-p1.y)/d2*rr;d+=` L ${ix} ${iy} Q ${p1.x} ${p1.y} ${ox} ${oy}`;}const l=pts[pts.length-1];d+=` L ${l.x} ${l.y}`;return d;}
+function edgePath(a,b){const acx=a.x+W/2,acy=a.y+H/2,bcx=b.x+W/2,bcy=b.y+H/2;const dx=bcx-acx,dy=bcy-acy;if(Math.abs(dx)>=Math.abs(dy)){const r=dx>=0;const sx=r?a.x+W:a.x,tx=r?b.x:b.x+W;if(Math.abs(acy-bcy)<1)return `M ${sx} ${acy} L ${tx} ${bcy}`;const mx=(sx+tx)/2;return rounded([{x:sx,y:acy},{x:mx,y:acy},{x:mx,y:bcy},{x:tx,y:bcy}]);}else{const dn=dy>=0;const sy=dn?a.y+H:a.y,ty=dn?b.y:b.y+H;if(Math.abs(acx-bcx)<1)return `M ${acx} ${sy} L ${acx} ${ty}`;const my=(sy+ty)/2;return rounded([{x:acx,y:sy},{x:acx,y:my},{x:bcx,y:my},{x:bcx,y:ty}]);}}
+function drawWires(){const svg=el('wires');svg.querySelectorAll('path.edge').forEach(p=>p.remove());edges.forEach(e=>{const a=byId(e.from),b=byId(e.to);if(!a||!b)return;const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('class','edge');p.setAttribute('d',edgePath(a,b));p.setAttribute('marker-end','url(#ar)');svg.appendChild(p);});}
+
+function openDrawer(id){selectedId=id;const _n=byId(id);el('drawer').classList.toggle('wide', id==='plan'||(_n&&_n.type==='app'));el('drawer').classList.add('open');el('mask').classList.add('open');renderBoard();renderDrawer(id);}
+function closeDrawer(){el('drawer').classList.remove('open');el('mask').classList.remove('open');}
+
+const PC_CTRLS=['文本','多行文本','下拉','日期','日期时间','金额','数值','开关','明细表'];
+const pcF=(name,ctrl,options,req)=>({name,ctrl,options:options||null,on:true,req:!!req,alias:''});
+const PC_DEFS={
+  ordinary:[pcF('托运企业','文本',null,true),pcF('运输类型','下拉',['整车','散货'],true),pcF('装货地址','文本',null,true),pcF('装货时间','日期时间',null,true),pcF('卸货地址','文本',null,true),pcF('卸货时间','日期时间',null,false),pcF('是否拼车','开关',null,false),pcF('计费方式','下拉',['单位计费','整趟定价','模板计费'],false),pcF('货品明细','明细表',null,true)],
+  multi:[pcF('托运企业','文本',null,true),pcF('装卸点（多段）','明细表',null,true),pcF('分段货品','明细表',null,false),pcF('分段计费','下拉',['按段单位计费','整趟定价'],false),pcF('是否拼车','开关',null,false)],
+  container:[pcF('托运企业','文本',null,true),pcF('箱号','文本',null,true),pcF('箱型尺寸','下拉',['20GP','40GP','40HQ','45HQ'],true),pcF('提箱地点','文本',null,false),pcF('还箱地点','文本',null,false),pcF('提箱时间','日期时间',null,false),pcF('还箱时间','日期时间',null,false),pcF('货品明细','明细表',null,false),pcF('计费方式','下拉',['按箱计费','整趟定价'],false)],
+};
+const PC_POOLS={ordinary:['托运企业','运输类型','装货地址','装货时间','卸货地址','卸货时间','是否拼车','计费方式','货品明细','备注','联系人','联系电话'],multi:['托运企业','装卸点（多段）','分段货品','分段计费','是否拼车','运输类型','备注','联系人'],container:['托运企业','箱号','箱型尺寸','提箱地点','还箱地点','提箱时间','还箱时间','货品明细','计费方式','备注','联系人']};
+const PC_CTRL_DEFAULT={'备注':'多行文本','联系人':'文本','联系电话':'文本','运输类型':'下拉','箱型尺寸':'下拉','分段计费':'下拉','计费方式':'下拉'};
+const PC_TYPES=[{key:'ordinary',name:'普通运输（整车 · 一装一卸）',desc:'一装一卸、短倒运输',enabled:true},{key:'multi',name:'多装多卸',desc:'一装多卸 / 多装一卸 / 多装多卸（多段）',enabled:true},{key:'container',name:'集装箱运输',desc:'提箱 → 装货 → 卸货 → 还箱',enabled:true}];
+let pcState=null,pcActive='ordinary';
+const pclone=o=>JSON.parse(JSON.stringify(o));
+function pcInit(){if(pcState)return;pcState={};PC_TYPES.forEach(t=>pcState[t.key]=pclone(PC_DEFS[t.key]));}
+function renderPlanDrawer(n){pcInit();
+  el('dTitle').textContent='节点配置 · 创建计划';
+  el('dSub').textContent='计划类型（可多选）+ 各类型表单字段（字段设计器）';
+  el('dBody').innerHTML=`<div class="sec"><h4>允许的计划类型</h4><div class="pc-types" id="pcTypes"></div></div><div class="sec"><h4>表单字段（按类型配置）</h4><div class="pc-tabs" id="pcTabs"></div><div class="pc-pool" id="pcPool" style="margin-bottom:9px"></div><div class="flist" id="pcFields"></div></div><div class="sec"><button id="pcPreviewBtn" style="width:100%;border:1px solid #cfdcff;background:#eef2ff;color:#2b4bd8;border-radius:9px;padding:10px;font-size:13px;font-weight:600;cursor:pointer">预览新增计划页 →</button></div>`;
+  pcRenderAll();
+  el('pcPreviewBtn').addEventListener('click',()=>openPlanPreview(pcActive));
+}
+function pcRenderTypes(){el('pcTypes').innerHTML=PC_TYPES.map(t=>`<label class="pct ${t.enabled?'on':''}"><input type="checkbox" data-pct="${t.key}" ${t.enabled?'checked':''}><div><div class="tn">${t.name}</div><div class="td">${t.desc}</div></div></label>`).join('');
+  el('pcTypes').querySelectorAll('[data-pct]').forEach(cb=>cb.addEventListener('change',e=>{const k=e.target.dataset.pct;const t=PC_TYPES.find(x=>x.key===k);const cnt=PC_TYPES.filter(x=>x.enabled).length;if(t.enabled&&cnt<=1){e.target.checked=true;return;}t.enabled=e.target.checked;if(!t.enabled&&pcActive===k)pcActive=(PC_TYPES.find(x=>x.enabled)||{}).key;pcRenderAll();updateNodeSummaries();renderBoard();}));}
+function pcRenderTabs(){el('pcTabs').innerHTML=PC_TYPES.filter(t=>t.enabled).map(t=>`<button class="pc-tab ${pcActive===t.key?'active':''}" data-pctab="${t.key}">${t.name.split('（')[0]}</button>`).join('');
+  el('pcTabs').querySelectorAll('[data-pctab]').forEach(b=>b.addEventListener('click',()=>{pcActive=b.dataset.pctab;pcRenderAll();}));}
+function pcRenderPool(){const names=new Set(pcState[pcActive].map(f=>f.name));const pool=(PC_POOLS[pcActive]||[]).filter(x=>!names.has(x));el('pcPool').innerHTML=pool.length?pool.map(x=>`<span class="pc-chip" data-pcadd="${x}">＋ ${x}</span>`).join(''):'<span class="pc-empty">全部字段已加入</span>';
+  el('pcPool').querySelectorAll('[data-pcadd]').forEach(c=>c.addEventListener('click',()=>{const x=c.dataset.pcadd;pcState[pcActive].push(pcF(x,PC_CTRL_DEFAULT[x]||'文本',x==='运输类型'?['整车','散货']:null,false));pcRenderAll();}));}
+function pcRenderFields(){const list=pcState[pcActive];el('pcFields').innerHTML=list.length?list.map((fd,i)=>`<div class="pc-fitem" data-i="${i}"><label class="onlbl"><input type="checkbox" data-pcon ${fd.on?'checked':''}>显</label><span class="fname" title="${fd.name}">${fd.name}</span><label class="reqlbl"><input type="checkbox" data-pcreq ${fd.req?'checked':''}>必填</label><input class="alias" data-pcalias placeholder="别名" value="${fd.alias||''}"><select data-pcctrl>${PC_CTRLS.map(c=>`<option ${c===fd.ctrl?'selected':''}>${c}</option>`).join('')}</select><button class="cbtn" data-pcup>↑</button><button class="cbtn" data-pcdown>↓</button><button class="cbtn del" data-pcdel>✕</button></div>`).join(''):'<div class="pc-empty">暂无字段，从上方字段池添加</div>';
+  el('pcFields').querySelectorAll('.pc-fitem').forEach(row=>{const i=+row.dataset.i;row.querySelector('[data-pcon]').addEventListener('change',e=>{pcState[pcActive][i].on=e.target.checked;pcRenderPrev();pcRenderFields();});row.querySelector('[data-pcreq]').addEventListener('change',e=>{pcState[pcActive][i].req=e.target.checked;pcRenderPrev();});row.querySelector('[data-pcalias]').addEventListener('input',e=>{pcState[pcActive][i].alias=e.target.value;pcRenderPrev();});row.querySelector('[data-pcctrl]').addEventListener('change',e=>{pcState[pcActive][i].ctrl=e.target.value;pcRenderPrev();});row.querySelector('[data-pcup]').addEventListener('click',()=>{if(i>0){const a=pcState[pcActive];[a[i-1],a[i]]=[a[i],a[i-1]];pcRenderAll();}});row.querySelector('[data-pcdown]').addEventListener('click',()=>{const a=pcState[pcActive];if(i<a.length-1){[a[i],a[i+1]]=[a[i+1],a[i]];pcRenderAll();}});row.querySelector('[data-pcdel]').addEventListener('click',()=>{pcState[pcActive].splice(i,1);pcRenderAll();});});}
+function pcCtrlHtml(fd){switch(fd.ctrl){case '多行文本':return '<textarea rows="2" placeholder="请输入"></textarea>';case '下拉':return `<select>${(fd.options||['请选择']).map(o=>`<option>${o}</option>`).join('')}</select>`;case '日期':return '<input type="date">';case '日期时间':return '<input type="datetime-local">';case '金额':return '<div class="money"><span>¥</span><input type="number" placeholder="0.00"></div>';case '数值':return '<input type="number" placeholder="0">';case '开关':return '<span style="font-size:12px;color:#5b6470"><input type="checkbox"> 是/否</span>';case '明细表':return `<div class="tbl"><table><thead><tr><th>名称</th><th>数量</th><th>备注</th></tr></thead><tbody><tr><td>示例</td><td>—</td><td>—</td></tr></tbody></table></div>`;default:return '<input type="text" placeholder="请输入">';}}
+function pcRenderPrev(){const box=el('pcPrev');if(!box)return;const list=pcState[pcActive].filter(f=>f.on);box.innerHTML=list.length?list.map(fd=>{const label=fd.alias||fd.name;return `<div class="pf"><label>${label}${fd.req?'<span class="req">*</span>':''}</label>${pcCtrlHtml(fd)}</div>`;}).join(''):'<div class="pc-empty">该类型暂无字段</div>';}
+function pcRenderAll(){pcRenderTypes();pcRenderTabs();pcRenderPool();pcRenderFields();pcRenderPrev();}
+function renderDrawer(id){const n=byId(id);if(!n){el('dBody').innerHTML='';return;}
+  if(id==='plan'){renderPlanDrawer(n);return;}
+  if(n.type==='app'){renderAppDrawer(n);return;}
+  el('dTitle').textContent='节点设置 · '+n.name; el('dSub').textContent='绑定应用 + 配置这个环节表单的字段';
+  el('dBody').innerHTML=`<div class="sec"><div class="fieldrow"><label>节点名称</label><input type="text" id="nmInput" value="${n.name}"></div><div class="fieldrow"><label>绑定应用（这个环节用哪个应用）</label><select id="appSel">${APPS.map(a=>`<option ${a===n.app?'selected':''}>${a}</option>`).join('')}</select></div></div>
+   <div class="sec"><h4>表单字段（该环节表单显示什么）</h4><div class="flist" id="flist">${n.fields.map((f,i)=>`<div class="fitem" data-i="${i}"><label class="onlbl"><input type="checkbox" data-on ${f.on?'checked':''}>显</label><span class="fname">${f.name}</span><label class="reqlbl"><input type="checkbox" data-req ${f.req?'checked':''}>必填</label><input class="alias" data-alias placeholder="别名" value="${f.alias||''}"><button class="cbtn" data-rm>✕</button></div>`).join('')}</div><button class="addf" id="addField">＋ 添加字段</button></div>`;
+  el('nmInput').addEventListener('input',e=>{n.name=e.target.value;el('dTitle').textContent='节点设置 · '+n.name;const c=el('inner').querySelector(`.node2[data-id="${n.id}"]`);if(c)c.querySelector('[data-nm]').textContent=n.name;});
+  el('appSel').addEventListener('change',e=>{n.app=e.target.value;n.fields=fieldsFor(n.app);renderBoard();renderDrawer(n.id);});
+  el('flist').addEventListener('change',e=>{const row=e.target.closest('.fitem');if(!row)return;const f=n.fields[+row.dataset.i];if(e.target.dataset.on!==undefined)f.on=e.target.checked;if(e.target.dataset.req!==undefined)f.req=e.target.checked;const c=el('inner').querySelector(`.node2[data-id="${n.id}"]`);if(c)c.querySelector('[data-fc]').textContent='表单字段 '+n.fields.filter(x=>x.on).length+'/'+n.fields.length;});
+  el('flist').addEventListener('input',e=>{if(e.target.dataset.alias!==undefined){n.fields[+e.target.closest('.fitem').dataset.i].alias=e.target.value;}});
+  el('flist').addEventListener('click',e=>{if(e.target.dataset.rm!==undefined){n.fields.splice(+e.target.closest('.fitem').dataset.i,1);renderBoard();renderDrawer(n.id);}});
+  el('addField').addEventListener('click',()=>{n.fields.push({name:'新字段',on:true,req:false,alias:''});renderBoard();renderDrawer(n.id);});
+}
+function renderImpact(){
+  const ids=nodes.map(n=>n.id); const has=id=>ids.includes(id);
+  const hasConsign=has('consign'),hasTurn=has('turn'),hasDriver=has('driver'),hasInternal=has('internal'),hasSettle=has('settle');
+  const cards=[];
+  cards.push({cls:hasConsign?'on':'off',title:'托运单 / 托运企业',items:hasConsign?['计划、运单、结算都带托运企业字段与列']:['计划/运单/结算隐藏托运企业字段与列','运输结算里无「托运方」对象']});
+  cards.push({cls:(hasTurn||hasDriver)?'on':'off',title:'运输结算 · 应付对象',items:(hasTurn||hasDriver)?[`可用对象：${[hasTurn?'承运商':'',hasDriver?'司机':''].filter(Boolean).join(' / ')}`,'相关费用字段与报表可见']:['无承运商/司机应付对象','运输结算里只剩应收（或无可结算对象）']});
+  cards.push({cls:hasSettle?'on':'off',title:'运输结算',items:hasSettle?[selectedSettlement().length?'当前结算对象：'+selectedSettlement().join('、'):'未勾选结算对象，本流程不生成结算单']:['无运输结算节点：不产生任何结算']});
+  if(hasInternal)cards.push({cls:'on',title:'内部调度',items:['走内部核算，不产生对外结算线']});
+  el('impact').innerHTML=`<div class="tagline">当前流程共 ${nodes.length} 个节点；标红＝因该能力缺失而被隐藏/收敛的地方。</div><div class="impact-wrap">`+cards.map(c=>`<div class="impact-card ${c.cls}"><h5>${c.title}</h5><ul>${c.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('')+'</div>';
+}
+
+el('backBtn').addEventListener('click',showList);
+el('resetBtn').addEventListener('click',()=>loadTemplate(curIndex));
+el('tidyBtn').addEventListener('click',()=>{
+  for(const node of nodes){const pos=POS[node.id];if(pos){[node.x,node.y]=pos;}}
+  renderBoard();
+});
+el('simBtn').addEventListener('click',()=>{nodes=nodes.filter(n=>n.id!=='settle');edges=edges.filter(e=>byId(e.from)&&byId(e.to));closeDrawer();renderBoard();renderImpact();});
+el('dClose').addEventListener('click',closeDrawer);el('dDone').addEventListener('click',closeDrawer);el('mask').addEventListener('click',closeDrawer);
+window.addEventListener('resize',()=>{if(el('viewCanvas').style.display==='block')drawWires();});
+
+function pvFld(label,rq,ctrl){return `<div class="fld"><label>${label}${rq?'<span class="rq">*</span>':''}</label>${ctrl||'<input type="text" placeholder="请输入">'}</div>`;}
+function pvSel(opts){return `<select>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`;}
+function pvStop(kind,multi){const load=kind==='装货';const cargo=load?`<div class="cargo-wrap"><table class="cargotbl"><thead><tr>${multi?'':'<th>货品编号</th>'}<th>货品</th><th>体积(m³)</th><th>重量(吨)</th><th>数量</th><th>单价(元)</th><th>总价(元)</th><th>包装</th><th>备注</th><th>操作</th></tr></thead><tbody><tr>${multi?'':'<td>—</td>'}<td>小麦</td><td>30</td><td>50</td><td>—</td><td>20</td><td>1000.00</td><td>袋装</td><td>—</td><td><span class="lnk">完成</span></td></tr></tbody></table><div class="addcargo">＋ 添加货品</div></div>`:'';
+  return `<div class="stop ${load?'load':'unload'}"><div class="mk">${load?'装':'卸'}</div><div class="scard"><div class="sgrid"><div class="fld"><label>${load?'装货地':'卸货地'}<span class="rq">*</span></label><select><option>富邦总部大楼</option><option>A仓</option><option>B仓</option></select></div><div class="fld"><label>${load?'装货时间':'卸货时间'}<span class="rq">*</span></label><input type="datetime-local"></div><div class="fld"><label>联系人</label><input type="text" placeholder="请输入"></div><div class="fld"><label>联系电话</label><input type="text" placeholder="请输入"></div></div><div class="srow2">${multi?'':'<label class="chk"><input type="checkbox"> 数据不限</label>'}<span class="fence">围栏 <span class="sw"></span> <select><option>请选择围栏</option><option>富邦总部大楼电子围栏</option></select></span></div>${cargo}</div></div>`;}
+function planFormHTML(type){const multi=type==='multi',container=type==='container';
+  const base=`<div class="pv-sec"><h4>基础信息</h4><div class="pv-grid">${pvFld('计划名称',true)}${pvFld('托运企业',true,pvSel(['示例货主A','示例货主B','示例货主C']))}${pvFld('联系人')}${pvFld('联系电话')}${pvFld('业务员',false,pvSel(['示例操作员']))}${pvFld('备注')}</div>${container?`<div class="pv-grid" style="margin-top:12px">${pvFld('箱号',true)}${pvFld('箱型尺寸',true,pvSel(['20GP','40GP','40HQ','45HQ']))}${pvFld('计费方式',false,pvSel(['按箱计费','整趟定价']))}</div>`:''}</div>`;
+  const stops = multi ? (pvStop('装货',true)+pvStop('装货',true)+pvStop('卸货',true)+pvStop('卸货',true)) : (pvStop('装货',false)+pvStop('卸货',false));
+  const recv=`<div class="pv-sec"><h4>收发信息</h4><div class="pref">是否拼车：<label class="rd"><input type="radio" name="carpool" checked> 允许</label><label class="rd"><input type="radio" name="carpool"> 不允许</label><span class="hint">ⓘ 允许该计划的货品跟其它计划货品混合同一辆车里运输</span></div>${stops}</div>`;
+  const fee=`<div class="pv-sec"><h4>费用信息</h4><div class="fee-h"><strong>货主费用设置</strong><span class="sw"></span><span class="hint">无上游货主（或为本企业），无需设置货主结算费用</span></div><div class="fee-h"><strong>司机费用设置</strong><span class="sw on"></span></div><div class="fee-type"><span>计费类型</span><label class="rd"><input type="radio" name="feetype" checked> 模板计费</label><label class="rd"><input type="radio" name="feetype"> 单位计费</label></div><div class="pv-grid3">${pvFld('计费模板',false,pvSel(['模板一','公路运输模板','短倒运输模板']))}${pvFld('计费条件',false,pvSel(['按重量','按体积','按数量','按趟次']))}${pvFld('计费依据',false,pvSel(['装货重量','卸货重量']))}</div><div class="fee-line"><span>基础运费</span><strong>1000.00 元（装货重量 50 吨 × 20 元）</strong></div><div class="fee-h" style="margin-top:12px"><strong>货品路耗扣罚规则</strong></div><div class="pv-grid3">${pvFld('扣罚规则',false,pvSel(['路耗3','路耗2','重量扣减规则','0924路耗模板']))}</div></div>`;
+  return base+recv+fee;
+}
+function openPlanPreview(type){el('pvType').textContent=type==='ordinary'?'普通运输':(type==='multi'?'多装多卸':'集装箱运输');el('pvBody').innerHTML=planFormHTML(type);el('planPreview').classList.add('open');}
+function _closePV(){el('planPreview').classList.remove('open');}
+el('pvMask').addEventListener('click',_closePV);el('pvClose').addEventListener('click',_closePV);el('pvCancel').addEventListener('click',_closePV);el('pvSubmit').addEventListener('click',_closePV);el('pvDraft').addEventListener('click',_closePV);
+
+renderPalette();
+renderTable();
+// ?t=索引 直接进画布（便于查看）
+const mt=location.search.match(/[?&]t=(\d+)/); if(mt){ showCanvas(+mt[1]); }
+if(/[?&]open=plan/.test(location.search)){ if(el('viewCanvas').style.display!=='block'){ showCanvas(mt?+mt[1]:0); } openDrawer('plan'); }
+if(/[?&]preview=1/.test(location.search)){ if(el('viewCanvas').style.display!=='block'){ showCanvas(mt?+mt[1]:0); } openPlanPreview('ordinary'); }
+const _mn=location.search.match(/[?&]opennode=([a-zA-Z0-9_]+)/); if(_mn){ if(el('viewCanvas').style.display!=='block'){ showCanvas(mt?+mt[1]:0); } openDrawer(_mn[1]); }
+if(/[?&]demoAdd=1/.test(location.search)){ if(el('viewCanvas').style.display!=='block'){ showCanvas(mt?+mt[1]:0); } addLibNode({name:'报关',app:'报关',type:'app'}); closeDrawer(); }
+if(/[?&]demoScan=1/.test(location.search)){ if(el('viewCanvas').style.display!=='block'){ showCanvas(mt?+mt[1]:0); } addLibNode({name:'扫码接单',app:'扫码接单',type:'app'}); }
+</script>
+</body>
+</html>

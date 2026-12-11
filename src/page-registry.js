@@ -4,6 +4,7 @@ import { pageCatalog } from '../review/page-catalog.mjs'
 const rawPageDefinitions = [
   { key: 'systemWorkbench', name: '系统首页', module: '业务端 · 系统工作台', icon: '▦', status: 'ready', channel: 'business', platform: 'web', load: () => import('../prototype/common/products/lianyun/web/business/系统首页/App.vue') },
   { key: 'aiWorkbench', name: 'AI工作台', module: '业务端 · 至小简AI工作台', icon: '✨', status: 'ready', channel: 'business', platform: 'web', load: () => import('../prototype/common/products/lianyun/web/business/AI工作台/App.vue') },
+  { key: 'flowConsole', name: '流程配置台', module: '业务端 · 流程配置台', icon: '🔀', status: 'ready', channel: 'business', platform: 'web', load: () => import('../prototype/common/products/lianyun/web/business/流程配置台/App.vue') },
   { key: 'inquiryHall', name: '货源大厅', module: '门户端 · 货源大厅', icon: '🏷️', status: 'ready', channel: 'portal', platform: 'web', load: () => import('../prototype/common/products/lianyun/web/portal/货源大厅/App.vue') },
   { key: 'waybillQuote', name: '承运商报价', module: '门户端 · 承运商报价', icon: '💰', status: 'ready', channel: 'portal', platform: 'web', load: () => import('../prototype/common/products/lianyun/web/portal/承运商报价/App.vue') },
   { key: 'waybillManage', name: '托运单管理', module: '业务端 · 列表 + 创建', icon: '📦', status: 'ready', channel: 'business', platform: 'web', load: () => import('../prototype/common/products/lianyun/web/business/托运单管理/App.vue') },
